@@ -6,3 +6,14 @@ Lectures/
 
 # AgentBridge
 .agentbridge/
+
+# Dependencies and generated output
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Local settings and logs
+*.local
+*.log
+.DS_Store
