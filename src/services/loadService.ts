@@ -1,0 +1,32 @@
+import type { FlightKey } from '../model/Load'
+import { backend } from './backend'
+import { toLoadPlan, type LoadPlanDto } from './loadDtos'
+
+function loadUrl({ number, date, airport }: FlightKey) {
+    return `/api/loads/${encodeURIComponent(number)}/${date}/${encodeURIComponent(airport)}`
+}
+
+export async function getLoadPlan(flight: FlightKey) {
+    const { data } = await backend.get<LoadPlanDto>(`${loadUrl(flight)}/plan`)
+    return toLoadPlan(data)
+}
+
+export async function placeUld(flight: FlightKey, uldCode: string, position: string) {
+    await backend.put(`${loadUrl(flight)}/placements/${uldCode}`, { position })
+}
+
+export async function moveUld(flight: FlightKey, uldCode: string, position: string) {
+    await backend.patch(`${loadUrl(flight)}/placements/${uldCode}`, { position })
+}
+
+export async function removePlacement(flight: FlightKey, uldCode: string) {
+    await backend.delete(`${loadUrl(flight)}/placements/${uldCode}`)
+}
+
+export async function runChecks(flight: FlightKey) {
+    await backend.post(`${loadUrl(flight)}/checks`)
+}
+
+export async function finaliseLoad(flight: FlightKey, confirmWarnings: boolean) {
+    await backend.post(`${loadUrl(flight)}/finalisation`, { confirmWarnings })
+}

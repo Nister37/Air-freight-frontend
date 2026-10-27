@@ -97,3 +97,8 @@ Why each choice was made. One entry per decision. Add a new entry when a choice 
 - `ErrorState` (small) is for a failing section; `ApiErrorPage` replaces the whole page.
 - Own class-component boundary (React only catches render errors in class components); no extra library.
 - Boundary inside Layout, keyed by pathname: the header stays visible, and navigating to another page resets the error.
+
+## Load planning: model and DTOs
+- Central model in model/Load.ts (what components use); backend JSON shapes (DTOs) + mapper in services/loadDtos.ts, converted at the port (React part 4: one model, a DTO per port).
+- Mapper unwraps { value } objects and splits ULDs into placed/unplaced once, so views don't filter.
+- Times stay backend UTC strings in the model and are formatted only at display time via utils/time.
