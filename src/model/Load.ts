@@ -53,3 +53,8 @@ export interface LoadPlan {
     floorPlan: FloorPlan
     blockages: Blockage[]
 }
+
+/** ULD codes involved in an offloading problem: the blocked ones and their blockers. */
+export function problemCodes(blockages: Blockage[]): Set<string> {
+    return new Set(blockages.flatMap((b) => [b.uldCode, ...b.blockers.map((x) => x.uldCode)]))
+}
