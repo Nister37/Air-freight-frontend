@@ -83,3 +83,17 @@ Why each choice was made. One entry per decision. Add a new entry when a choice 
 - dayjs + utc/timezone plugins: display and input in Europe/Brussels, correct across daylight-saving changes. Also what MUI date pickers use.
 - Every screen states its time zone (`TIME_ZONE_LABEL`).
 - Estimated times are only shown when they differ from the schedule (`differs()`).
+
+## Unavailable actions and time zone
+- `UnavailableReason`: an unavailable action stays visible but disabled, with the reason as text underneath. Not a tooltip: hover-only and invisible on touch screens; the brief wants the reason visible.
+- One `reason` value drives both `disabled={!!reason}` and the message, so the button and the explanation can never disagree.
+- `TimeZoneNote` ("All times in Brussels local time") on every screen that shows times; its text comes from `TIME_ZONE_LABEL` in time.ts, so the label and the conversion stay in sync.
+
+## Error pages (4xx/5xx)
+- One look (`ErrorPageView`: status code, title, message, actions), three triggers:
+    - `NotFoundPage`: unknown URL (`*` route) → 404.
+    - `ApiErrorPage`: a page's main request fails → backend status + `detail` message, retry + back to flights.
+    - `ErrorBoundary`: a render crash → 500 view with reload.
+- `ErrorState` (small) is for a failing section; `ApiErrorPage` replaces the whole page.
+- Own class-component boundary (React only catches render errors in class components); no extra library.
+- Boundary inside Layout, keyed by pathname: the header stays visible, and navigating to another page resets the error.

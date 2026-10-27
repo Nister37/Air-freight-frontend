@@ -13,7 +13,7 @@ export default function EmptyState({title, reason}: EmptyStateProps) {
         <Stack spacing={1} sx={{ alignItems: 'center', textAlign: 'center', py: 8 }}>
             <InboxOutlinedIcon sx={{ fontSize: 48, color: 'text.secondary'}} />
                 <Typography variant={"h6"}>{title}</Typography>
-                <Typography color={"text.secondary"}>{reason}</Typography>\
+                <Typography color={"text.secondary"}>{reason}</Typography>
         </Stack>
     )
 }
