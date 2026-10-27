@@ -61,5 +61,25 @@ Why each choice was made. One entry per decision. Add a new entry when a choice 
 - `*` → `NotFoundPage`, inside the layout so the menu stays usable.
 
 ## Buttons
-- `PrimaryButton` (contained, white pill) for the main action; `SecondaryButton` (outlined) for other actions.
-- Always use these instead of a raw MUI Button, so the look stays consistent across pages.
+- `PrimaryButton` (contained, white pill) for the main action on a screen; `SecondaryButton` (outlined) for other actions.
+- Always use these for actions, never a raw MUI Button, so the look stays consistent.
+- Exception: menu links in the header are navigation, not actions; they use MUI Button with component={NavLink} and color="inherit".
+
+## Security
+- keycloak-js, Authorization Code Flow + PKCE (S256), public client `airfreight-web` (a browser can't keep a secret).
+- `SecurityContextProvider` as in the SPA security slides: check-sso on load, isInitCalled guard for StrictMode, token refreshed on expiry.
+- Token set on our own axios instance `backend`, never on axios.defaults (it would leak to third-party APIs).
+- `RouteGuard` around the layout: every page needs a login. UX only; the backend checks token + role on every request.
+- `hasRole()` added to the context so pages decide what to show per role. Role names in one place (`ROLES` in model/User.ts).
+- Keycloak config lives in each developer's local Keycloak (MySQL), not in git; setup steps shared with the team.
+- `.env.development` is committed: public URLs only (SPA security slides). Secrets would go in an ignored `*.local` file.
+
+## Header
+- Shows the user's first name, their app roles (Keycloak's built-in roles filtered out) and a logout button.
+- `ROLE_LABELS` typed as `Record<Role, string>`: adding a role without a label is a type error.
+
+## Time handling
+- Backend sends and expects UTC LocalDateTime without Z. All conversion goes through `src/utils/time.ts`; never `new Date(backendString)` (it would be read as browser-local time).
+- dayjs + utc/timezone plugins: display and input in Europe/Brussels, correct across daylight-saving changes. Also what MUI date pickers use.
+- Every screen states its time zone (`TIME_ZONE_LABEL`).
+- Estimated times are only shown when they differ from the schedule (`differs()`).

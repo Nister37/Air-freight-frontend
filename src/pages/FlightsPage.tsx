@@ -26,7 +26,8 @@ export default function FlightsPage() {
             </Paper>
             <Stack direction="row" spacing={2}>
                 <PrimaryButton>Primary</PrimaryButton>
-                <SecondaryButton>Secondary</SecondaryButton>            </Stack>
+                <SecondaryButton>Secondary</SecondaryButton>
+            </Stack>
         </Stack>
     )
 }
