@@ -3,7 +3,7 @@ import { backend } from '@/lib/backend'
 import { toLoadPlan, type LoadPlanDto } from './loadDtos'
 
 function loadUrl({ number, date, airport }: FlightKey) {
-    return `/api/loads/${encodeURIComponent(number)}/${date}/${encodeURIComponent(airport)}`
+    return `/api/loads/${encodeURIComponent(number)}/${encodeURIComponent(date)}/${encodeURIComponent(airport)}`
 }
 
 export async function getLoadPlan(flight: FlightKey) {
@@ -12,15 +12,15 @@ export async function getLoadPlan(flight: FlightKey) {
 }
 
 export async function placeUld(flight: FlightKey, uldCode: string, position: string) {
-    await backend.put(`${loadUrl(flight)}/placements/${uldCode}`, { position })
+    await backend.put(`${loadUrl(flight)}/placements/${encodeURIComponent(uldCode)}`, { position })
 }
 
 export async function moveUld(flight: FlightKey, uldCode: string, position: string) {
-    await backend.patch(`${loadUrl(flight)}/placements/${uldCode}`, { position })
+    await backend.patch(`${loadUrl(flight)}/placements/${encodeURIComponent(uldCode)}`, { position })
 }
 
 export async function removePlacement(flight: FlightKey, uldCode: string) {
-    await backend.delete(`${loadUrl(flight)}/placements/${uldCode}`)
+    await backend.delete(`${loadUrl(flight)}/placements/${encodeURIComponent(uldCode)}`)
 }
 
 export async function runChecks(flight: FlightKey) {

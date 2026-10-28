@@ -1,4 +1,4 @@
-import { Box, LinearProgress, Stack } from '@mui/material'
+import { Box, LinearProgress, Stack, Typography } from '@mui/material'
 import { useContext, useState } from 'react'
 import ApiErrorPage from '@/components/ApiErrorPage'
 import EmptyState from '@/components/ui/EmptyState'
@@ -78,12 +78,13 @@ export default function LoadPlan({ flight }: LoadPlanProps) {
         }
         if (!selected) return // free position, nothing selected
         const input = { uldCode: selected.code, position }
+        actions.clearErrors()
         if (selected.position === null) actions.place.mutate(input, clearSelection)
         else actions.move.mutate(input, clearSelection)
     }
 
     function handleRemove() {
-        if (selected) actions.remove.mutate(selected.code, clearSelection)
+        if (selected) { actions.clearErrors(); actions.remove.mutate(selected.code, clearSelection) }
     }
 
     function handleFinalise() {
@@ -103,6 +104,14 @@ export default function LoadPlan({ flight }: LoadPlanProps) {
     return (
         <Stack spacing={3}>
             <LinearProgress sx={{ visibility: isFetching || actions.isBusy ? 'visible' : 'hidden' }} />
+            {plan && isError && (
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', color: 'error.main' }}>
+                    <Typography variant="body2" sx={{ color: 'inherit' }}>
+                        Couldn't refresh the load plan: {toApiError(error).message} Showing the last known state.
+                    </Typography>
+                    <SecondaryButton size="small" onClick={() => refetch()}>Retry</SecondaryButton>
+                </Stack>
+            )}
             <LoadHeaderView
                 flightNumber={plan.flight.number}
                 from={plan.flight.airport}
@@ -112,7 +121,7 @@ export default function LoadPlan({ flight }: LoadPlanProps) {
                 actions={
                     canEdit && (
                         <>
-                            <SecondaryButton onClick={() => actions.check.mutate()} disabled={actions.isBusy}>
+                            <SecondaryButton onClick={() => { actions.clearErrors(); actions.check.mutate() }} disabled={actions.isBusy}>
                                 Run checks
                             </SecondaryButton>
                             <UnavailableReason reason={finaliseReason}>

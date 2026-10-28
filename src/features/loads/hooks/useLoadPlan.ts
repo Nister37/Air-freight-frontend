@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { FlightKey } from '../types/Load'
+import { toApiError } from '@/utils/apiError'
 import {
     finaliseLoad,
     getLoadPlan,
@@ -18,7 +19,12 @@ export function useLoadPlan(flight: FlightKey) {
     const { isPending, isFetching, isError, error, data: plan, refetch } = useQuery({
         queryKey: loadKey(flight),
         queryFn: () => getLoadPlan(flight),
-        refetchInterval: 60_000, // the loading window opens/closes over time
+        refetchInterval: (query) => (query.state.data?.finalised ? false : 60_000), // the loading window opens/closes over time
+        retry: (failureCount, error) => {
+            const status = toApiError(error).status
+            if (status !== undefined && status < 500) return false
+            return failureCount < 3
+        },
     })
     return { isPending, isFetching, isError, error, plan, refetch }
 }
@@ -54,6 +60,7 @@ export function useLoadActions(flight: FlightKey) {
     })
 
     const isBusy = place.isPending || move.isPending || remove.isPending || check.isPending || finalise.isPending
+    const clearErrors = () => { place.reset(); move.reset(); remove.reset(); check.reset() }
 
-    return { place, move, remove, check, finalise, isBusy }
+    return { place, move, remove, check, finalise, isBusy, clearErrors }
 }
