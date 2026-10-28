@@ -58,3 +58,10 @@ export interface LoadPlan {
 export function problemCodes(blockages: Blockage[]): Set<string> {
     return new Set(blockages.flatMap((b) => [b.uldCode, ...b.blockers.map((x) => x.uldCode)]))
 }
+
+export function editBlockedReason(plan: LoadPlan, isLoadPlanner: boolean): string | undefined {
+    if (!isLoadPlanner) return 'Read-only: only load planners can change the load.'
+    if (plan.finalised) return 'Read-only: this load is final.'
+    if (!plan.windowOpen) return 'Read-only: the loading window is closed.'
+    return undefined
+}
