@@ -20,9 +20,14 @@ export default function LoadHeaderView({ flightNumber, from, to, aircraft, final
                     <Typography variant="h3">{from} → {to}</Typography>
                     <Typography sx={{ fontFamily: monoFont }}>{flightNumber}</Typography>
                     <Typography sx={{ fontFamily: monoFont }} color="text.secondary">{aircraft}</Typography>
-                    <Chip size="small" variant="outlined" label={finalised ? 'FINAL' : 'OPEN'} />                </Stack>
+                    <Chip size="small" variant="outlined" label={finalised ? 'FINAL' : 'OPEN'} />
+                </Stack>
             </Stack>
-            {actions && <Stack direction="row" spacing={1}>{actions}</Stack>}
+            {actions && (
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
+                    {actions}
+                </Stack>
+            )}
         </Stack>
     )
 }

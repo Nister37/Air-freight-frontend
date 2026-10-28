@@ -3,16 +3,26 @@ import { useContext, useState } from 'react'
 import ApiErrorPage from '@/components/ApiErrorPage'
 import EmptyState from '@/components/ui/EmptyState'
 import LoadingState from '@/components/ui/LoadingState'
+import PrimaryButton from '@/components/ui/PrimaryButton'
 import SecondaryButton from '@/components/ui/SecondaryButton'
 import TimeZoneNote from '@/components/ui/TimeZoneNote'
+import UnavailableReason from '@/components/ui/UnavailableReason'
 import { SecurityContext } from '@/providers/SecurityContext'
 import { ROLES } from '@/types/User'
 import { toApiError } from '@/utils/apiError'
 import { useLoadActions, useLoadPlan } from '../hooks/useLoadPlan'
-import { editBlockedReason, problemCodes, type FlightKey, type Uld } from '../types/Load'
+import {
+    editBlockedReason,
+    finaliseBlockedReason,
+    problemCodes,
+    softWarnings,
+    type FlightKey,
+    type Uld,
+} from '../types/Load'
 import CargoPanel from './CargoPanel'
 import ChecksPanel from './ChecksPanel'
 import DeckView from './DeckView'
+import FinaliseDialog from './FinaliseDialog'
 import LoadHeaderView from './LoadHeaderView'
 import LoadingWindowBanner from './LoadingWindowBanner'
 import SelectionBar from './SelectionBar'
@@ -27,6 +37,7 @@ export default function LoadPlan({ flight }: LoadPlanProps) {
     const actions = useLoadActions(flight)
     const { hasRole } = useContext(SecurityContext)
     const [selectedCode, setSelectedCode] = useState<string>()
+    const [confirmOpen, setConfirmOpen] = useState(false)
 
     if (!plan && isError) {
         if (toApiError(error).status === 404) {
@@ -48,9 +59,10 @@ export default function LoadPlan({ flight }: LoadPlanProps) {
     // derived from data + role on every render
     const editReason = editBlockedReason(plan, hasRole(ROLES.loadPlanner))
     const canEdit = editReason === undefined
+    const warnings = softWarnings(plan)
+    const finaliseReason = finaliseBlockedReason(plan)
     const selected = plan.ulds.find((uld) => uld.code === selectedCode)
-    const actionError = [actions.place, actions.move, actions.remove].find((m) => m.isError)?.error
-
+    const actionError = [actions.place, actions.move, actions.remove, actions.check].find((m) => m.isError)?.error
     const clearSelection = { onSuccess: () => setSelectedCode(undefined) }
 
     function handleSelect(code: string) {
@@ -74,6 +86,20 @@ export default function LoadPlan({ flight }: LoadPlanProps) {
         if (selected) actions.remove.mutate(selected.code, clearSelection)
     }
 
+    function handleFinalise() {
+        actions.finalise.mutate(warnings.length > 0, {
+            onSuccess: () => {
+                setConfirmOpen(false)
+                setSelectedCode(undefined)
+            },
+        })
+    }
+
+    function closeFinaliseDialog() {
+        setConfirmOpen(false)
+        actions.finalise.reset() // forget an old error, so the dialog opens clean next time
+    }
+
     return (
         <Stack spacing={3}>
             <LinearProgress sx={{ visibility: isFetching || actions.isBusy ? 'visible' : 'hidden' }} />
@@ -83,6 +109,20 @@ export default function LoadPlan({ flight }: LoadPlanProps) {
                 to={plan.destination}
                 aircraft={plan.aircraft}
                 finalised={plan.finalised}
+                actions={
+                    canEdit && (
+                        <>
+                            <SecondaryButton onClick={() => actions.check.mutate()} disabled={actions.isBusy}>
+                                Run checks
+                            </SecondaryButton>
+                            <UnavailableReason reason={finaliseReason}>
+                                <PrimaryButton onClick={() => setConfirmOpen(true)} disabled={!!finaliseReason || actions.isBusy}>
+                                    Finalise load
+                                </PrimaryButton>
+                            </UnavailableReason>
+                        </>
+                    )
+                }
             />
             <TimeZoneNote />
             <LoadingWindowBanner
@@ -125,6 +165,16 @@ export default function LoadPlan({ flight }: LoadPlanProps) {
             </Stack>
 
             <ChecksPanel checks={plan.checks} />
+
+            <FinaliseDialog
+                open={confirmOpen}
+                flightNumber={plan.flight.number}
+                warnings={warnings}
+                busy={actions.finalise.isPending}
+                error={actions.finalise.error}
+                onConfirm={handleFinalise}
+                onClose={closeFinaliseDialog}
+            />
         </Stack>
     )
 }

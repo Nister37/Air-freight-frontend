@@ -1,13 +1,8 @@
 import { Paper, Stack, Typography } from '@mui/material'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import CancelIcon from '@mui/icons-material/Cancel'
-import type { CheckKind, LoadCheck } from '../types/Load'
+import { CHECK_NAMES, type LoadCheck } from '../types/Load'
 
-const CHECK_NAMES: Record<CheckKind, string> = {
-    LATERAL_BALANCE: 'Lateral balance',
-    OFFLOADING: 'Offloading at destination',
-    NOT_ALL_CARGO_LOADED: 'All cargo loaded',
-}
 
 interface ChecksPanelProps {
     checks: LoadCheck[]

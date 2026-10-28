@@ -65,3 +65,21 @@ export function editBlockedReason(plan: LoadPlan, isLoadPlanner: boolean): strin
     if (!plan.windowOpen) return 'Read-only: the loading window is closed.'
     return undefined
 }
+
+export const CHECK_NAMES: Record<CheckKind, string> = {
+    LATERAL_BALANCE: 'Lateral balance',
+    OFFLOADING: 'Offloading at destination',
+    NOT_ALL_CARGO_LOADED: 'All cargo loaded',
+}
+
+export function softWarnings(plan: LoadPlan): LoadCheck[] {
+    return plan.checks.filter((check) => !check.passed && check.severity === 'SOFT')
+}
+
+export function finaliseBlockedReason(plan: LoadPlan): string | undefined {
+    if (plan.checks.length === 0) return 'Run the checks before finalising.'
+    const failingHard = plan.checks.filter((check) => !check.passed && check.severity === 'HARD').length
+    if (failingHard === 1) return 'Fix the failing hard check before finalising.'
+    if (failingHard > 1) return `Fix the ${failingHard} failing hard checks before finalising.`
+    return undefined
+}
