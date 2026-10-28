@@ -1,0 +1,99 @@
+# Decisions — Air Freight frontend
+
+Why each choice was made. One entry per decision. Add a new entry when a choice is made or changed.
+
+## Team split
+- **Ronalds:** design system, general components (layout, menu, footer, buttons), load planning, universal 4xx/5xx pages, shared app setup.
+- **Paweł:** flight planning, usability tests.
+- Shared pieces (security, API client, time helpers) have one owner each, agreed before building.
+
+## Stack
+- **Vite + React + TypeScript**, as in the course. TypeScript everywhere; props typed with an `interface`.
+- **pnpm** as package manager, as used in the course slides.
+- **Libraries:** TanStack Query (server state), React Router (routing), Axios (HTTP), keycloak-js (login), MUI (UI), React Hook Form + Zod (forms and validation).
+
+## Linter: ESLint
+- The course relies on the `react-hooks` rules (rules of hooks, exhaustive deps, compiler-related rules).
+- OxLint is faster but doesn't fully cover these rules yet.
+
+## React Compiler
+- Enabled in `vite.config.ts` (`@rolldown/plugin-babel` + `reactCompilerPreset`, mode `infer`), as in React part 4.
+- The compiler memoizes automatically, so no hand-written `memo` / `useMemo` / `useCallback` unless profiling shows a need.
+
+## Dev server on port 5173 (strictPort)
+- The backend's CORS only allows `http://localhost:5173`.
+- `strictPort` makes Vite fail instead of silently switching to 5174, which would show up as confusing CORS errors.
+
+## Environment variables
+- `VITE_BACKEND_URL`, `VITE_KC_URL`, `VITE_KC_REALM`, `VITE_KC_CLIENT_ID` in `.env.development`.
+- Every `VITE_` variable ends up in the bundle: fine for URLs, never for secrets.
+
+## Folder structure and naming
+- `model/`: central model types and Zod schemas.
+- `services/`: Axios calls, one file per backend resource, no React.
+- `hooks/`: `use…` wrappers around `useQuery` / `useMutation`.
+- `contexts/`: app-wide context (security).
+- `components/`: reusable, props-only components (`…View`, layout, buttons).
+- `pages/`: one per route (`…Page`); reads the URL, calls hooks, passes data to views.
+- Layers: page → hook → service → backend. Components never call Axios directly.
+
+## Design system: MUI
+- Course-aligned (Piggybank uses MUI start to finish); full component set; theming via `createTheme` + `ThemeProvider`.
+- Trade-off: components live in `node_modules`, so customisation goes through props, `sx`, the theme or a wrapper component.
+- The aircraft deck is custom-drawn; no library has a floor plan.
+
+## Visual style: dark, aviation-inspired
+- Inspired by the FocusFlight app's style; no branding copied.
+- Dark scheme by default, light scheme available (theming criterion).
+- White pill = primary action, amber = accent/status, outlined = secondary action.
+- Monospace font (JetBrains Mono) for flight numbers, ULD codes and times, so digits line up. Inter for everything else.
+- Cards: rounded (20px), thin divider border, no MUI dark-mode overlay.
+
+## Theming rules
+- Default mode forced to dark (`ThemeProvider defaultMode="dark"`); otherwise MUI follows the OS setting.
+- Colours only from theme tokens (`background.default`, `text.primary`, `secondary.main`…), never hard-coded in components.
+- Styling only via the theme and `sx`; no loose CSS files (`index.css` / `App.css` removed, `CssBaseline` resets the browser styles).
+
+## Routing and layout
+- React Router, declarative (`BrowserRouter`, `Routes`, `Route`).
+- `Layout` is a parent route with `<Outlet />`, so the header and footer stay on every page; pages without the layout can sit outside it later.
+- `/` redirects to `/flights`; the brief says the app opens on today's flights.
+- `*` → `NotFoundPage`, inside the layout so the menu stays usable.
+
+## Buttons
+- `PrimaryButton` (contained, white pill) for the main action on a screen; `SecondaryButton` (outlined) for other actions.
+- Always use these for actions, never a raw MUI Button, so the look stays consistent.
+- Exception: menu links in the header are navigation, not actions; they use MUI Button with component={NavLink} and color="inherit".
+
+## Security
+- keycloak-js, Authorization Code Flow + PKCE (S256), public client `airfreight-web` (a browser can't keep a secret).
+- `SecurityContextProvider` as in the SPA security slides: check-sso on load, isInitCalled guard for StrictMode, token refreshed on expiry.
+- Token set on our own axios instance `backend`, never on axios.defaults (it would leak to third-party APIs).
+- `RouteGuard` around the layout: every page needs a login. UX only; the backend checks token + role on every request.
+- `hasRole()` added to the context so pages decide what to show per role. Role names in one place (`ROLES` in model/User.ts).
+- Keycloak config lives in each developer's local Keycloak (MySQL), not in git; setup steps shared with the team.
+- `.env.development` is committed: public URLs only (SPA security slides). Secrets would go in an ignored `*.local` file.
+
+## Header
+- Shows the user's first name, their app roles (Keycloak's built-in roles filtered out) and a logout button.
+- `ROLE_LABELS` typed as `Record<Role, string>`: adding a role without a label is a type error.
+
+## Time handling
+- Backend sends and expects UTC LocalDateTime without Z. All conversion goes through `src/utils/time.ts`; never `new Date(backendString)` (it would be read as browser-local time).
+- dayjs + utc/timezone plugins: display and input in Europe/Brussels, correct across daylight-saving changes. Also what MUI date pickers use.
+- Every screen states its time zone (`TIME_ZONE_LABEL`).
+- Estimated times are only shown when they differ from the schedule (`differs()`).
+
+## Unavailable actions and time zone
+- `UnavailableReason`: an unavailable action stays visible but disabled, with the reason as text underneath. Not a tooltip: hover-only and invisible on touch screens; the brief wants the reason visible.
+- One `reason` value drives both `disabled={!!reason}` and the message, so the button and the explanation can never disagree.
+- `TimeZoneNote` ("All times in Brussels local time") on every screen that shows times; its text comes from `TIME_ZONE_LABEL` in time.ts, so the label and the conversion stay in sync.
+
+## Error pages (4xx/5xx)
+- One look (`ErrorPageView`: status code, title, message, actions), three triggers:
+    - `NotFoundPage`: unknown URL (`*` route) → 404.
+    - `ApiErrorPage`: a page's main request fails → backend status + `detail` message, retry + back to flights.
+    - `ErrorBoundary`: a render crash → 500 view with reload.
+- `ErrorState` (small) is for a failing section; `ApiErrorPage` replaces the whole page.
+- Own class-component boundary (React only catches render errors in class components); no extra library.
+- Boundary inside Layout, keyed by pathname: the header stays visible, and navigating to another page resets the error.

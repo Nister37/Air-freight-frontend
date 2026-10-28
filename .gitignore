@@ -1,19 +1,29 @@
-# IntelliJ IDEA
-.idea/
-*.iml
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
 
 Lectures/
 
-# AgentBridge
-.agentbridge/
-
-# Dependencies and generated output
 node_modules/
 dist/
 dist-ssr/
 *.tsbuildinfo
 
-# Local settings and logs
+# AgentBridge
+.agentbridge/
 *.local
 *.log
 .DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.vscode/*
+!.vscode/extensions.json
+.idea
