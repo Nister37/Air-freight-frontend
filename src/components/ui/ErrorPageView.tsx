@@ -1,6 +1,6 @@
 import { Stack, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
-import { monoFont } from '../theme'
+import { monoFont } from '@/theme'
 
 interface ErrorPageViewProps {
     code: string // "404", "403", "500"…

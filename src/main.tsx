@@ -4,9 +4,9 @@ import { BrowserRouter } from 'react-router'
 import { CssBaseline, ThemeProvider } from '@mui/material'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import { theme } from './theme'
-import SecurityContextProvider from './contexts/SecurityContextProvider'
-import App from './App'
+import { theme } from '@/theme'
+import SecurityContextProvider from '@/providers/SecurityContextProvider'
+import App from '@/App'
 
 const queryClient = new QueryClient()
 

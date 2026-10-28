@@ -19,4 +19,20 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    files: ['src/components/**', 'src/hooks/**', 'src/lib/**', 'src/providers/**', 'src/types/**', 'src/utils/**'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{ group: ['@/features/**', '@/pages/**'], message: 'Shared/global code imports no features or pages.' }],
+      }],
+    },
+  },
+  {
+    files: ['src/features/**'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{ group: ['@/features/**', '@/pages/**'], message: 'A feature imports only shared/global code (own files via relative paths).' }],
+      }],
+    },
+  },
 ])

@@ -1,8 +1,8 @@
 import { Link } from 'react-router'
-import { toApiError } from '../utils/apiError'
-import ErrorPageView from './ErrorPageView'
-import PrimaryButton from './PrimaryButton'
-import SecondaryButton from './SecondaryButton'
+import { toApiError } from '@/utils/apiError'
+import ErrorPageView from '@/components/ui/ErrorPageView'
+import PrimaryButton from '@/components/ui/PrimaryButton'
+import SecondaryButton from '@/components/ui/SecondaryButton'
 
 const TITLES: Record<number, string> = {
     401: 'Session expired',
