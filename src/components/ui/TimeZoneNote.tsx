@@ -1,6 +1,6 @@
 import { Stack, Typography } from '@mui/material'
 import ScheduleIcon from '@mui/icons-material/Schedule'
-import { TIME_ZONE_LABEL } from '../utils/time'
+import { TIME_ZONE_LABEL } from '@/utils/time'
 
 export default function TimeZoneNote() {
     return (

@@ -1,6 +1,6 @@
 import { Box, ButtonBase, Paper, Stack, Typography } from '@mui/material'
-import type { Uld } from '../../model/Load'
-import { monoFont } from '../../theme'
+import type { Uld } from '../types/Load'
+import { monoFont } from '@/theme'
 
 interface CargoPanelProps {
     unplacedUlds: Uld[]
@@ -49,7 +49,11 @@ export default function CargoPanel({ unplacedUlds, placedUlds, flightDestination
     )
 }
 
-function SectionTitle({ text }: { text: string }) {
+interface SectionTitleProps {
+    text: string
+}
+
+function SectionTitle({ text }: SectionTitleProps) {
     return (
         <Typography variant="overline" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
             {text}

@@ -1,6 +1,6 @@
 import { Stack, Typography } from '@mui/material'
 import ScheduleIcon from '@mui/icons-material/Schedule'
-import { formatDateTime } from '../../utils/time'
+import { formatDateTime } from '@/utils/time'
 
 interface LoadingWindowBannerProps {
     windowOpen: boolean

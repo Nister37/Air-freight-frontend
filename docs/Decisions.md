@@ -29,13 +29,36 @@ Why each choice was made. One entry per decision. Add a new entry when a choice 
 - Every `VITE_` variable ends up in the bundle: fine for URLs, never for secrets.
 
 ## Folder structure and naming
-- `model/`: central model types and Zod schemas.
-- `services/`: Axios calls, one file per backend resource, no React.
-- `hooks/`: `use…` wrappers around `useQuery` / `useMutation`.
-- `contexts/`: app-wide context (security).
-- `components/`: reusable, props-only components (`…View`, layout, buttons).
-- `pages/`: one per route (`…Page`); reads the URL, calls hooks, passes data to views.
-- Layers: page → hook → service → backend. Components never call Axios directly.
+Group by feature (KdG Programming 6 slide "Structuring a React project"): one change no longer opens five folders; two domains, two developers, clear ownership.
+
+```
+src/
+├── main.tsx, App.tsx
+├── components/
+│   ├── ui/        generic building blocks (buttons, states, error views)
+│   ├── layout/    app shell (Layout, Header, Footer)
+│   └── (ApiErrorPage, ErrorBoundary, RouteGuard — app-level shared)
+├── features/
+│   ├── loads/     api/, components/, hooks/, types/
+│   └── flights/   api/, components/, hooks/, types/  (teammate's domain)
+├── lib/           configured third-party libraries (Axios instance)
+├── providers/     global React context + providers (SecurityContext)
+├── pages/         one thin component per screen — reads URL, renders feature component
+├── types/         global types (User)
+└── utils/         global pure functions (apiError, time)
+```
+
+**lib/ vs utils/**: `lib/` holds configured third-party library instances (`backend` axios instance); `utils/` holds pure functions we wrote ourselves.
+
+**providers/**: React context lives here instead of `contexts/` to signal that each file is a provider wrapper, not just a type.
+
+**components/ui vs layout**: `ui/` = stateless building blocks reused anywhere; `layout/` = the app shell that wraps every page via `<Outlet>`.
+
+**@/ import alias**: `@/` maps to `src/`. All code outside a feature uses `@/` paths (e.g. `@/components/ui/PrimaryButton`, `@/lib/backend`). Code inside a feature imports its own files with relative paths (`./`, `../`) and shared code with `@/`. One direction only: pages → features → shared. Shared code never imports features or pages. Features never import other features.
+
+**ESLint import-direction rule**: `no-restricted-imports` overrides in `eslint.config.js` enforce the direction. `src/components/**`, `src/lib/**`, `src/providers/**`, `src/types/**`, `src/utils/**` forbid `@/features/**` and `@/pages/**`. `src/features/**` also forbids `@/features/**` and `@/pages/**` (cross-feature imports go through shared instead).
+
+**No barrel files**: no `index.ts` re-exports; import the specific file directly so tree-shaking and refactoring stay clear.
 
 ## Design system: MUI
 - Course-aligned (Piggybank uses MUI start to finish); full component set; theming via `createTheme` + `ThemeProvider`.
@@ -70,7 +93,7 @@ Why each choice was made. One entry per decision. Add a new entry when a choice 
 - `SecurityContextProvider` as in the SPA security slides: check-sso on load, isInitCalled guard for StrictMode, token refreshed on expiry.
 - Token set on our own axios instance `backend`, never on axios.defaults (it would leak to third-party APIs).
 - `RouteGuard` around the layout: every page needs a login. UX only; the backend checks token + role on every request.
-- `hasRole()` added to the context so pages decide what to show per role. Role names in one place (`ROLES` in model/User.ts).
+- `hasRole()` added to the context so pages decide what to show per role. Role names in one place (`ROLES` in `src/types/User.ts`).
 - Keycloak config lives in each developer's local Keycloak (MySQL), not in git; setup steps shared with the team.
 - `.env.development` is committed: public URLs only (SPA security slides). Secrets would go in an ignored `*.local` file.
 
@@ -99,6 +122,6 @@ Why each choice was made. One entry per decision. Add a new entry when a choice 
 - Boundary inside Layout, keyed by pathname: the header stays visible, and navigating to another page resets the error.
 
 ## Load planning: model and DTOs
-- Central model in model/Load.ts (what components use); backend JSON shapes (DTOs) + mapper in services/loadDtos.ts, converted at the port (React part 4: one model, a DTO per port).
+- Central model in `src/features/loads/types/Load.ts` (what components use); backend JSON shapes (DTOs) + mapper in `src/features/loads/api/loadDtos.ts`, converted at the port (React part 4: one model, a DTO per port).
 - Mapper unwraps { value } objects and splits ULDs into placed/unplaced once, so views don't filter.
-- Times stay backend UTC strings in the model and are formatted only at display time via utils/time.
+- Times stay backend UTC strings in the model and are formatted only at display time via `src/utils/time.ts`.

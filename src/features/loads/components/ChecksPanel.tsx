@@ -1,7 +1,7 @@
 import { Paper, Stack, Typography } from '@mui/material'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import CancelIcon from '@mui/icons-material/Cancel'
-import type { CheckKind, LoadCheck } from '../../model/Load'
+import type { CheckKind, LoadCheck } from '../types/Load'
 
 const CHECK_NAMES: Record<CheckKind, string> = {
     LATERAL_BALANCE: 'Lateral balance',

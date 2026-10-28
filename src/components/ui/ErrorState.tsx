@@ -1,6 +1,6 @@
 import { Stack, Typography } from '@mui/material'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutlined'
-import { toApiError } from '../utils/apiError'
+import { toApiError } from '@/utils/apiError'
 import PrimaryButton from './PrimaryButton'
 
 interface ErrorStateProps {

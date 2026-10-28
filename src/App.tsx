@@ -1,9 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router'
-import Layout from './components/Layout'
-import RouteGuard from './components/RouteGuard'
-import FlightsPage from './pages/FlightsPage'
-import NotFoundPage from './pages/NotFoundPage'
-import LoadPlanPage from './pages/LoadPlanPage'
+import Layout from '@/components/layout/Layout'
+import RouteGuard from '@/components/RouteGuard'
+import FlightsPage from '@/pages/FlightsPage'
+import NotFoundPage from '@/pages/NotFoundPage'
+import LoadPlanPage from '@/pages/LoadPlanPage'
 export default function App() {
     return (
         <Routes>

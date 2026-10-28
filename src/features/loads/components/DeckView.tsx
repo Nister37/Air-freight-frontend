@@ -1,6 +1,6 @@
 import { Box, ButtonBase, Paper, Stack, Tooltip, Typography } from '@mui/material'
-import { problemCodes, type Blockage, type FloorPlan, type Uld } from '../../model/Load'
-import { monoFont } from '../../theme'
+import { problemCodes, type Blockage, type FloorPlan, type Uld } from '../types/Load'
+import { monoFont } from '@/theme'
 import UldTile from './UldTile'
 
 const CELL_W = 44
@@ -234,7 +234,11 @@ function DeckCell({ position, uld, forDestination, problem, selected, gridColumn
     )
 }
 
-function DeckLegend({ flightDestination }: { flightDestination: string }) {
+interface DeckLegendProps {
+    flightDestination: string
+}
+
+function DeckLegend({ flightDestination }: DeckLegendProps) {
     const item = (swatch: object, text: string) => (
         <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
             <Box sx={{ width: 12, height: 12, borderRadius: 0.5, ...swatch }} />

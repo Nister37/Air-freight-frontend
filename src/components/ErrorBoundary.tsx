@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
-import ErrorPageView from './ErrorPageView'
-import PrimaryButton from './PrimaryButton'
+import ErrorPageView from '@/components/ui/ErrorPageView'
+import PrimaryButton from '@/components/ui/PrimaryButton'
 
 interface ErrorBoundaryProps {
     children: ReactNode

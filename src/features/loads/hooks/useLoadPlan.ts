@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { FlightKey } from '../model/Load'
+import type { FlightKey } from '../types/Load'
 import {
     finaliseLoad,
     getLoadPlan,
@@ -7,7 +7,7 @@ import {
     placeUld,
     removePlacement,
     runChecks,
-} from '../services/loadService'
+} from '../api/loadService'
 
 
 export function loadKey({ number, date, airport }: FlightKey) {
