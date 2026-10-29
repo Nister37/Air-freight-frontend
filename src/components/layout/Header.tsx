@@ -2,9 +2,9 @@ import { AppBar, Box, Button, Chip, Stack, Toolbar, Typography } from '@mui/mate
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoff'
 import { useContext } from 'react'
 import { NavLink } from 'react-router'
-import { SecurityContext } from '../contexts/SecurityContext'
-import { ROLES, type Role } from '../model/User'
-import SecondaryButton from './SecondaryButton'
+import { SecurityContext } from '@/providers/SecurityContext'
+import { ROLES, type Role } from '@/types/User'
+import SecondaryButton from '@/components/ui/SecondaryButton'
 
 
 const ROLE_LABELS: Record<Role,string> = {

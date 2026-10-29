@@ -2,7 +2,7 @@ import { Box, Container } from '@mui/material'
 import { Outlet, useLocation } from 'react-router'
 import Header from './Header'
 import Footer from './Footer'
-import ErrorBoundary from './ErrorBoundary'
+import ErrorBoundary from '@/components/ErrorBoundary'
 
 export default function Layout() {
     const location = useLocation()

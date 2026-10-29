@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
-import ErrorPageView from '../components/ErrorPageView'
-import PrimaryButton from '../components/PrimaryButton'
+import ErrorPageView from '@/components/ui/ErrorPageView'
+import PrimaryButton from '@/components/ui/PrimaryButton'
 
 export default function NotFoundPage() {
     return (

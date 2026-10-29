@@ -1,7 +1,7 @@
 import Keycloak from 'keycloak-js'
 import { useEffect, useState, type PropsWithChildren } from 'react'
-import { addAccessTokenToAuthHeader, removeAccessTokenFromAuthHeader } from '../services/backend'
-import type { Role, User } from '../model/User'
+import { addAccessTokenToAuthHeader, removeAccessTokenFromAuthHeader } from '@/lib/backend'
+import type { Role, User } from '@/types/User'
 import { SecurityContext } from './SecurityContext'
 
 const keycloak = new Keycloak({
