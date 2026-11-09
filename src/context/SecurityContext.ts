@@ -1,5 +1,5 @@
 import { createContext } from 'react'
-import type { Role, User } from '@/types/User'
+import type { Role, User } from '@/model/User'
 
 export interface SecurityContextValue {
     isInitialised: boolean

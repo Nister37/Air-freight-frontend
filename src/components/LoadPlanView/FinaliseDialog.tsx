@@ -2,7 +2,7 @@ import { Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, L
 import PrimaryButton from '@/components/ui/PrimaryButton'
 import SecondaryButton from '@/components/ui/SecondaryButton'
 import { toApiError } from '@/utils/apiError'
-import { CHECK_NAMES, type LoadCheck } from '../types/Load'
+import { CHECK_NAMES, type LoadCheck } from '@/model/Load'
 
 interface FinaliseDialogProps {
     open: boolean

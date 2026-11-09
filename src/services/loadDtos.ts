@@ -1,4 +1,4 @@
-import type { Blockage, CheckKind, FloorPlan, LoadPlan, Severity, Uld, WeightUnit } from '../types/Load'
+import type { Blockage, CheckKind, FloorPlan, LoadPlan, Severity, Uld, WeightUnit } from '@/model/Load'
 
 // ---- DTOs: exactly the backend JSON ----
 interface CodeDto {

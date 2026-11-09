@@ -1,24 +1,17 @@
-import { Box, LinearProgress, Stack, Typography } from '@mui/material'
-import { useContext, useState } from 'react'
-import ApiErrorPage from '@/components/ApiErrorPage'
-import EmptyState from '@/components/ui/EmptyState'
-import LoadingState from '@/components/ui/LoadingState'
+import { Box, Stack } from '@mui/material'
+import { useState } from 'react'
 import PrimaryButton from '@/components/ui/PrimaryButton'
 import SecondaryButton from '@/components/ui/SecondaryButton'
 import TimeZoneNote from '@/components/ui/TimeZoneNote'
 import UnavailableReason from '@/components/ui/UnavailableReason'
-import { SecurityContext } from '@/providers/SecurityContext'
-import { ROLES } from '@/types/User'
-import { toApiError } from '@/utils/apiError'
-import { useLoadActions, useLoadPlan } from '../hooks/useLoadPlan'
 import {
     editBlockedReason,
     finaliseBlockedReason,
     problemCodes,
     softWarnings,
-    type FlightKey,
+    type LoadPlan,
     type Uld,
-} from '../types/Load'
+} from '@/model/Load'
 import CargoPanel from './CargoPanel'
 import ChecksPanel from './ChecksPanel'
 import DeckView from './DeckView'
@@ -27,91 +20,87 @@ import LoadHeaderView from './LoadHeaderView'
 import LoadingWindowBanner from './LoadingWindowBanner'
 import SelectionBar from './SelectionBar'
 
-interface LoadPlanProps {
-    flight: FlightKey
+interface LoadPlanViewProps {
+    plan: LoadPlan
+    isLoadPlanner: boolean
+    busy: boolean
+    onPlace: (uldCode: string, position: string) => Promise<unknown>
+    onMove: (uldCode: string, position: string) => Promise<unknown>
+    onRemove: (uldCode: string) => Promise<unknown>
+    onRunChecks: () => Promise<unknown>
+    onFinalise: (confirmWarnings: boolean) => Promise<unknown>
 }
 
-export default function LoadPlan({ flight }: LoadPlanProps) {
-    // ALL hooks first: never after an early return (rules of hooks)
-    const { isFetching, isError, error, plan, refetch } = useLoadPlan(flight)
-    const actions = useLoadActions(flight)
-    const { hasRole } = useContext(SecurityContext)
+export default function LoadPlanView({ plan, isLoadPlanner, busy, onPlace, onMove, onRemove, onRunChecks, onFinalise }: LoadPlanViewProps) {
     const [selectedCode, setSelectedCode] = useState<string>()
     const [confirmOpen, setConfirmOpen] = useState(false)
-
-    if (!plan && isError) {
-        if (toApiError(error).status === 404) {
-            return (
-                <Stack spacing={2} sx={{ alignItems: 'center' }}>
-                    <EmptyState
-                        title="No load for this flight yet"
-                        reason="A load is created automatically once the flight arrives from the schedule feed. Try again in a moment."
-                    />
-                    <SecondaryButton onClick={() => refetch()}>Check again</SecondaryButton>
-                </Stack>
-            )
-        }
-        return <ApiErrorPage error={error} onRetry={() => refetch()} />
-    }
-
-    if (!plan) return <LoadingState message="Loading load plan…" />
+    const [actionError, setActionError] = useState<unknown>()
+    const [finaliseError, setFinaliseError] = useState<unknown>()
 
     // derived from data + role on every render
-    const editReason = editBlockedReason(plan, hasRole(ROLES.loadPlanner))
+    const editReason = editBlockedReason(plan, isLoadPlanner)
     const canEdit = editReason === undefined
     const warnings = softWarnings(plan)
     const finaliseReason = finaliseBlockedReason(plan)
     const selected = plan.ulds.find((uld) => uld.code === selectedCode)
-    const actionError = [actions.place, actions.move, actions.remove, actions.check].find((m) => m.isError)?.error
-    const clearSelection = { onSuccess: () => setSelectedCode(undefined) }
+
+    async function changePlacement(action: () => Promise<unknown>) {
+        setActionError(undefined)
+        try {
+            await action()
+            setSelectedCode(undefined)
+        } catch (error) {
+            setActionError(error)
+        }
+    }
 
     function handleSelect(code: string) {
-        if (actions.isBusy) return
+        if (busy) return
         setSelectedCode((current) => (current === code ? undefined : code))
     }
 
     function handleCellClick(position: string, uld: Uld | undefined) {
-        if (actions.isBusy) return
+        if (busy) return
         if (uld) {
             handleSelect(uld.code) // clicking a ULD on the deck selects it
             return
         }
         if (!selected) return // free position, nothing selected
-        const input = { uldCode: selected.code, position }
-        actions.clearErrors()
-        if (selected.position === null) actions.place.mutate(input, clearSelection)
-        else actions.move.mutate(input, clearSelection)
+        if (selected.position === null) void changePlacement(() => onPlace(selected.code, position))
+        else void changePlacement(() => onMove(selected.code, position))
     }
 
     function handleRemove() {
-        if (selected) { actions.clearErrors(); actions.remove.mutate(selected.code, clearSelection) }
+        if (selected && !busy) void changePlacement(() => onRemove(selected.code))
     }
 
-    function handleFinalise() {
-        actions.finalise.mutate(warnings.length > 0, {
-            onSuccess: () => {
-                setConfirmOpen(false)
-                setSelectedCode(undefined)
-            },
-        })
+    async function handleChecks() {
+        setActionError(undefined)
+        try {
+            await onRunChecks()
+        } catch (error) {
+            setActionError(error)
+        }
+    }
+
+    async function handleFinalise() {
+        setFinaliseError(undefined)
+        try {
+            await onFinalise(warnings.length > 0)
+            setConfirmOpen(false)
+            setSelectedCode(undefined)
+        } catch (error) {
+            setFinaliseError(error)
+        }
     }
 
     function closeFinaliseDialog() {
         setConfirmOpen(false)
-        actions.finalise.reset() // forget an old error, so the dialog opens clean next time
+        setFinaliseError(undefined)
     }
 
     return (
         <Stack spacing={3}>
-            <LinearProgress sx={{ visibility: isFetching || actions.isBusy ? 'visible' : 'hidden' }} />
-            {plan && isError && (
-                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', color: 'error.main' }}>
-                    <Typography variant="body2" sx={{ color: 'inherit' }}>
-                        Couldn't refresh the load plan: {toApiError(error).message} Showing the last known state.
-                    </Typography>
-                    <SecondaryButton size="small" onClick={() => refetch()}>Retry</SecondaryButton>
-                </Stack>
-            )}
             <LoadHeaderView
                 flightNumber={plan.flight.number}
                 from={plan.flight.airport}
@@ -121,11 +110,11 @@ export default function LoadPlan({ flight }: LoadPlanProps) {
                 actions={
                     canEdit && (
                         <>
-                            <SecondaryButton onClick={() => { actions.clearErrors(); actions.check.mutate() }} disabled={actions.isBusy}>
+                            <SecondaryButton onClick={() => void handleChecks()} disabled={busy}>
                                 Run checks
                             </SecondaryButton>
                             <UnavailableReason reason={finaliseReason}>
-                                <PrimaryButton onClick={() => setConfirmOpen(true)} disabled={!!finaliseReason || actions.isBusy}>
+                                <PrimaryButton onClick={() => setConfirmOpen(true)} disabled={!!finaliseReason || busy}>
                                     Finalise load
                                 </PrimaryButton>
                             </UnavailableReason>
@@ -143,7 +132,7 @@ export default function LoadPlan({ flight }: LoadPlanProps) {
             <SelectionBar
                 selected={selected}
                 editReason={editReason}
-                busy={actions.isBusy}
+                busy={busy}
                 error={actionError}
                 onRemove={handleRemove}
                 onCancel={() => setSelectedCode(undefined)}
@@ -179,9 +168,9 @@ export default function LoadPlan({ flight }: LoadPlanProps) {
                 open={confirmOpen}
                 flightNumber={plan.flight.number}
                 warnings={warnings}
-                busy={actions.finalise.isPending}
-                error={actions.finalise.error}
-                onConfirm={handleFinalise}
+                busy={busy}
+                error={finaliseError}
+                onConfirm={() => void handleFinalise()}
                 onClose={closeFinaliseDialog}
             />
         </Stack>

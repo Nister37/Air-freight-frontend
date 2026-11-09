@@ -1,13 +1,14 @@
 import Keycloak from 'keycloak-js'
 import { useEffect, useState, type PropsWithChildren } from 'react'
-import { addAccessTokenToAuthHeader, removeAccessTokenFromAuthHeader } from '@/lib/backend'
-import type { Role, User } from '@/types/User'
+import { config } from '@/config'
+import { addAccessTokenToAuthHeader, removeAccessTokenFromAuthHeader } from '@/services/backend'
+import type { Role, User } from '@/model/User'
 import { SecurityContext } from './SecurityContext'
 
 const keycloak = new Keycloak({
-    url: import.meta.env.VITE_KC_URL,
-    realm: import.meta.env.VITE_KC_REALM,
-    clientId: import.meta.env.VITE_KC_CLIENT_ID,
+    url: config.keycloakUrl,
+    realm: config.keycloakRealm,
+    clientId: config.keycloakClientId,
 })
 let isInitCalled = false
 

@@ -1,7 +1,7 @@
 import { Paper, Stack, Typography } from '@mui/material'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import CancelIcon from '@mui/icons-material/Cancel'
-import { CHECK_NAMES, type LoadCheck } from '../types/Load'
+import { CHECK_NAMES, type LoadCheck } from '@/model/Load'
 
 
 interface ChecksPanelProps {

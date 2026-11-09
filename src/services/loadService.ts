@@ -1,5 +1,5 @@
-import type { FlightKey } from '../types/Load'
-import { backend } from '@/lib/backend'
+import type { FlightKey } from '@/model/Load'
+import { backend } from '@/services/backend'
 import { toLoadPlan, type LoadPlanDto } from './loadDtos'
 
 function loadUrl({ number, date, airport }: FlightKey) {

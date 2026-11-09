@@ -6,7 +6,8 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // Course examples are independent projects with their own dependencies and lint configs.
+  globalIgnores(['dist', 'Lectures/**']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -20,18 +21,34 @@ export default defineConfig([
     },
   },
   {
-    files: ['src/components/**', 'src/hooks/**', 'src/lib/**', 'src/providers/**', 'src/types/**', 'src/utils/**'],
+    files: ['src/pages/**', 'src/components/**'],
     rules: {
       'no-restricted-imports': ['error', {
-        patterns: [{ group: ['@/features/**', '@/pages/**'], message: 'Shared/global code imports no features or pages.' }],
+        patterns: [{ group: ['@/services/**'], message: 'Pages and components access the backend through custom hooks.' }],
       }],
     },
   },
   {
-    files: ['src/features/**'],
+    files: ['src/hooks/**'],
     rules: {
       'no-restricted-imports': ['error', {
-        patterns: [{ group: ['@/features/**', '@/pages/**'], message: 'A feature imports only shared/global code (own files via relative paths).' }],
+        patterns: [{ group: ['@/pages/**', '@/components/**', '@/context/**'], message: 'Hooks depend on services and models, not the UI.' }],
+      }],
+    },
+  },
+  {
+    files: ['src/services/**'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{ group: ['@/pages/**', '@/components/**', '@/hooks/**', '@/context/**'], message: 'Services are the HTTP layer and depend only on services, models and utilities.' }],
+      }],
+    },
+  },
+  {
+    files: ['src/model/**', 'src/utils/**'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{ group: ['@/pages/**', '@/components/**', '@/hooks/**', '@/services/**', '@/context/**'], message: 'Models and utilities stay independent from application layers.' }],
       }],
     },
   },

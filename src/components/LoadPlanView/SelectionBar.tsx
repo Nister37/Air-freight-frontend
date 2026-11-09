@@ -3,7 +3,7 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import SecondaryButton from '@/components/ui/SecondaryButton'
 import { monoFont } from '@/theme'
 import { toApiError } from '@/utils/apiError'
-import type { Uld } from '../types/Load'
+import type { Uld } from '@/model/Load'
 
 interface SelectionBarProps {
     selected: Uld | undefined

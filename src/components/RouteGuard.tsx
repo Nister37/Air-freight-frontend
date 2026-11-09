@@ -1,5 +1,5 @@
 import { useContext, useEffect, type PropsWithChildren } from 'react'
-import { SecurityContext } from '@/providers/SecurityContext'
+import { SecurityContext } from '@/context/SecurityContext'
 import LoadingState from '@/components/ui/LoadingState'
 
 export default function RouteGuard({ children }: PropsWithChildren) {

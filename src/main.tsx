@@ -5,7 +5,7 @@ import { CssBaseline, ThemeProvider } from '@mui/material'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { theme } from '@/theme'
-import SecurityContextProvider from '@/providers/SecurityContextProvider'
+import SecurityContextProvider from '@/context/SecurityContextProvider'
 import App from '@/App'
 
 const queryClient = new QueryClient()

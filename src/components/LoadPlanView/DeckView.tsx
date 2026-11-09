@@ -1,5 +1,5 @@
 import { Box, ButtonBase, Paper, Stack, Tooltip, Typography } from '@mui/material'
-import { problemCodes, type Blockage, type FloorPlan, type Uld } from '../types/Load'
+import { problemCodes, type Blockage, type FloorPlan, type Uld } from '@/model/Load'
 import { monoFont } from '@/theme'
 import UldTile from './UldTile'
 

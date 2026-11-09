@@ -1,5 +1,5 @@
 import { Box, ButtonBase, Paper, Stack, Typography } from '@mui/material'
-import type { Uld } from '../types/Load'
+import type { Uld } from '@/model/Load'
 import { monoFont } from '@/theme'
 
 interface CargoPanelProps {
