@@ -9,6 +9,16 @@ dayjs.extend(timezone)
 export const TIME_ZONE = 'Europe/Brussels'
 export const TIME_ZONE_LABEL = 'Brussels local time'
 
+/** Current UTC date used by the scheduled-departure-date filter. */
+export function currentUtcDate() {
+    return dayjs.utc().format('YYYY-MM-DD')
+}
+
+/** Current Brussels time for a datetime-local input. */
+export function currentLocalInput() {
+    return dayjs().tz(TIME_ZONE).format('YYYY-MM-DDTHH:mm')
+}
+
 /** Backend string (UTC, no Z) → dayjs in Brussels time. */
 export function fromBackend(utcString: string) {
     return dayjs.utc(utcString).tz(TIME_ZONE)
