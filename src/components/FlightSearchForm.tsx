@@ -1,5 +1,5 @@
-import { Box, Checkbox, FormControlLabel, MenuItem, Paper, Stack, TextField, Tooltip } from '@mui/material'
-import { type MouseEvent, useState } from 'react'
+import { Checkbox, FormControlLabel, MenuItem, Paper, Stack, TextField, Tooltip } from '@mui/material'
+import { type MouseEvent } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import PrimaryButton from '@/components/ui/PrimaryButton'
 import SecondaryButton from '@/components/ui/SecondaryButton'
@@ -35,10 +35,6 @@ function toDefaults(search: FlightSearch): SearchValues {
 export default function FlightSearchForm({ search, onSearch, onReset }: FlightSearchFormProps) {
     const { control, register, handleSubmit, reset } = useForm<SearchValues>({ defaultValues: toDefaults(search) })
     const allDates = useWatch({ control, name: 'allDates' })
-    const [statusMenuOpen, setStatusMenuOpen] = useState(false)
-    const [statusHintOpen, setStatusHintOpen] = useState(false)
-    const [statusHintSuppressed, setStatusHintSuppressed] = useState(false)
-
     function submit(values: SearchValues) {
         onSearch({
             date: values.allDates ? undefined : values.date,
@@ -88,54 +84,19 @@ export default function FlightSearchForm({ search, onSearch, onReset }: FlightSe
                 <Tooltip title="Three-letter arrival airport code, for example ATH." enterDelay={250} arrow>
                     <TextField label="To" size="small" slotProps={{ htmlInput: { maxLength: 3 } }} {...register('arrivalAirport')} />
                 </Tooltip>
-                <Box
-                    onMouseLeave={() => {
-                        setStatusHintOpen(false)
-                        if (!statusMenuOpen) setStatusHintSuppressed(false)
-                    }}
-                    sx={{ display: 'inline-flex', minWidth: 140 }}
+                <TextField
+                    label="Status"
+                    select
+                    size="small"
+                    defaultValue={search.status ?? ''}
+                    sx={{ minWidth: 140 }}
+                    {...register('status')}
                 >
-                    <Tooltip
-                        title="Choose Scheduled, Departed or Landed."
-                        enterDelay={250}
-                        arrow
-                        open={statusHintOpen && !statusMenuOpen && !statusHintSuppressed}
-                        onOpen={() => {
-                            if (!statusMenuOpen && !statusHintSuppressed) setStatusHintOpen(true)
-                        }}
-                        onClose={() => setStatusHintOpen(false)}
-                        disableFocusListener
-                        disableHoverListener={statusMenuOpen || statusHintSuppressed}
-                    >
-                        <TextField
-                            label="Status"
-                            select
-                            size="small"
-                            defaultValue={search.status ?? ''}
-                            sx={{ minWidth: 140 }}
-                            slotProps={{
-                                select: {
-                                    onOpen: () => {
-                                        setStatusMenuOpen(true)
-                                        setStatusHintOpen(false)
-                                        setStatusHintSuppressed(true)
-                                    },
-                                    onClose: () => {
-                                        setStatusMenuOpen(false)
-                                        setStatusHintOpen(false)
-                                        setStatusHintSuppressed(true)
-                                    },
-                                },
-                            }}
-                            {...register('status')}
-                        >
-                            <MenuItem value="">All statuses</MenuItem>
-                            {(Object.entries(STATUS_LABELS) as [FlightStatus, string][]).map(([value, label]) => (
-                                <MenuItem key={value} value={value}>{label}</MenuItem>
-                            ))}
-                        </TextField>
-                    </Tooltip>
-                </Box>
+                    <MenuItem value="">All statuses</MenuItem>
+                    {(Object.entries(STATUS_LABELS) as [FlightStatus, string][]).map(([value, label]) => (
+                        <MenuItem key={value} value={value}>{label}</MenuItem>
+                    ))}
+                </TextField>
                 <Stack direction="row" spacing={1}>
                     <PrimaryButton type="submit">Search</PrimaryButton>
                     <SecondaryButton type="button" onClick={clear}>Clear</SecondaryButton>
