@@ -1,3 +1,4 @@
+import { ZodError } from 'zod'
 import { isAxiosError } from 'axios'
 
 export interface ApiErrorInfo {
@@ -6,6 +7,9 @@ export interface ApiErrorInfo {
 }
 
 export function toApiError(error: unknown): ApiErrorInfo {
+    if (error instanceof ZodError) {
+        return { status: undefined, message: 'The server returned unexpected data. Please retry or report this problem.' }
+    }
     if (isAxiosError<{ detail?: string }>(error)) {
         const status = error.response?.status
         const detail = error.response?.data?.detail

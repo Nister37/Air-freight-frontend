@@ -1,37 +1,36 @@
-import type { Delay, Flight, FlightStatus } from '@/model/Flight'
+import type { Delay, Flight } from '@/model/Flight'
 
-interface CodeDto {
-    value: string
-}
+import { z } from 'zod'
+import { airportSchema, flightNumberSchema, flightDateSchema, utcDateTimeSchema } from '@/model/flightSchemas'
 
-interface FlightIdDto {
-    flightNumber: CodeDto
-    scheduledDepartureDate: string
-    departureAirport: CodeDto
-}
-
-interface DelayDto {
-    id: string
-    code: string
-    description: string
-    minutes: number
-    phase: 'DEPARTURE' | 'ARRIVAL'
-}
-
-export interface FlightFactsDto {
-    id: FlightIdDto
-    arrivalAirport: CodeDto
-    aircraftRegistration: CodeDto
-    scheduledDeparture: string
-    scheduledArrival: string
-    estimatedDeparture: string
-    estimatedArrival: string
-    actualDeparture: string | null
-    actualArrival: string | null
-    status: FlightStatus
-    finalLoadReceived: boolean
-    delays: DelayDto[]
-}
+const airportDtoSchema = z.object({ value: airportSchema })
+export const flightIdDtoSchema = z.object({
+    flightNumber: z.object({ value: flightNumberSchema }),
+    scheduledDepartureDate: flightDateSchema,
+    departureAirport: airportDtoSchema,
+})
+const delayDtoSchema = z.object({
+    id: z.uuid(),
+    code: z.string().regex(/^[0-9]{2}$/),
+    description: z.string().min(1),
+    minutes: z.number().int().min(1).max(720),
+    phase: z.enum(['DEPARTURE', 'ARRIVAL']),
+})
+export const flightFactsDtoSchema = z.object({
+    id: flightIdDtoSchema,
+    arrivalAirport: airportDtoSchema,
+    aircraftRegistration: z.object({ value: z.string().min(1) }),
+    scheduledDeparture: utcDateTimeSchema,
+    scheduledArrival: utcDateTimeSchema,
+    estimatedDeparture: utcDateTimeSchema,
+    estimatedArrival: utcDateTimeSchema,
+    actualDeparture: utcDateTimeSchema.nullable(),
+    actualArrival: utcDateTimeSchema.nullable(),
+    status: z.enum(['SCHEDULED', 'DEPARTED', 'LANDED']),
+    finalLoadReceived: z.boolean(),
+    delays: z.array(delayDtoSchema),
+})
+type DelayDto = z.infer<typeof delayDtoSchema>
 
 function toDelay(dto: DelayDto): Delay {
     return {
@@ -43,7 +42,7 @@ function toDelay(dto: DelayDto): Delay {
     }
 }
 
-export function toFlight(dto: FlightFactsDto): Flight {
+export function toFlight(dto: z.infer<typeof flightFactsDtoSchema>): Flight {
     return {
         key: {
             number: dto.id.flightNumber.value,

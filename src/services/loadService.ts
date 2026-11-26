@@ -1,14 +1,14 @@
 import type { FlightKey } from '@/model/Load'
 import { backend } from '@/services/backend'
-import { toLoadPlan, type LoadPlanDto } from './loadDtos'
+import { toLoadPlan, loadPlanDtoSchema } from './loadDtos'
 
 function loadUrl({ number, date, airport }: FlightKey) {
     return `/api/loads/${encodeURIComponent(number)}/${encodeURIComponent(date)}/${encodeURIComponent(airport)}`
 }
 
 export async function getLoadPlan(flight: FlightKey) {
-    const { data } = await backend.get<LoadPlanDto>(`${loadUrl(flight)}/plan`)
-    return toLoadPlan(data)
+    const { data } = await backend.get<unknown>(`${loadUrl(flight)}/plan`)
+    return toLoadPlan(loadPlanDtoSchema.parse(data))
 }
 
 export async function placeUld(flight: FlightKey, uldCode: string, position: string) {

@@ -1,68 +1,58 @@
-import type { Blockage, CheckKind, FloorPlan, LoadPlan, Severity, Uld, WeightUnit } from '@/model/Load'
+import type { Blockage, FloorPlan, LoadPlan, Uld } from '@/model/Load'
 
-// ---- DTOs: exactly the backend JSON ----
-interface CodeDto {
-    value: string
-}
+import { z } from 'zod'
+import { airportSchema, utcDateTimeSchema } from '@/model/flightSchemas'
+import { flightIdDtoSchema } from './flightDtos'
 
-interface FlightIdDto {
-    flightNumber: CodeDto
-    scheduledDepartureDate: string
-    departureAirport: CodeDto
-}
-
-interface UldDto {
-    uldCode: string
-    weight: number
-    unit: WeightUnit
-    destination: CodeDto
-    position: string | null
-}
-
-interface LoadCheckDto {
-    kind: CheckKind
-    severity: Severity
-    passed: boolean
-    explanation: string
-}
-
-export interface LoadFactsDto {
-    flightId: FlightIdDto
-    aircraftRegistration: CodeDto
-    destination: CodeDto
-    loadingWindowOpensAt: string
-    loadingWindowClosesAt: string
-    finalised: boolean
-    ulds: UldDto[]
-    checks: LoadCheckDto[]
-}
-
-interface FloorPlanDto {
-    rows: string[]
-    nosePositions: string[]
-    tailPositions: string[]
-    positions: string[]
-    doorPosition: string
-}
-
-interface BlockageDto {
-    uldCode: string
-    position: string
-    blockers: { uldCode: string; position: string }[]
-}
-
-export interface LoadPlanDto {
-    load: LoadFactsDto
-    floorPlan: FloorPlanDto
-    blockages: BlockageDto[]
-    loadingWindowOpen: boolean
-}
+const airportDtoSchema = z.object({ value: airportSchema })
+const uldDtoSchema = z.object({
+    uldCode: z.string().min(1),
+    weight: z.number().finite().positive(),
+    unit: z.enum(['KG', 'LB']),
+    destination: airportDtoSchema,
+    position: z.string().min(1).nullable(),
+})
+const loadCheckDtoSchema = z.object({
+    kind: z.enum(['LATERAL_BALANCE', 'OFFLOADING', 'NOT_ALL_CARGO_LOADED']),
+    severity: z.enum(['HARD', 'SOFT']),
+    passed: z.boolean(),
+    explanation: z.string(),
+})
+const floorPlanDtoSchema = z.object({
+    rows: z.array(z.string().min(1)),
+    nosePositions: z.array(z.string().min(1)),
+    tailPositions: z.array(z.string().min(1)),
+    positions: z.array(z.string().min(1)),
+    doorPosition: z.string().min(1),
+})
+export const loadPlanDtoSchema = z.object({
+    load: z.object({
+        flightId: flightIdDtoSchema,
+        aircraftRegistration: z.object({ value: z.string().min(1) }),
+        destination: airportDtoSchema,
+        loadingWindowOpensAt: utcDateTimeSchema,
+        loadingWindowClosesAt: utcDateTimeSchema,
+        finalised: z.boolean(),
+        ulds: z.array(uldDtoSchema),
+        checks: z.array(loadCheckDtoSchema),
+    }),
+    floorPlan: floorPlanDtoSchema,
+    blockages: z.array(z.object({
+        uldCode: z.string().min(1),
+        position: z.string().min(1),
+        blockers: z.array(z.object({ uldCode: z.string().min(1), position: z.string().min(1) })),
+    })),
+    loadingWindowOpen: z.boolean(),
+})
+type UldDto = z.infer<typeof uldDtoSchema>
+type FloorPlanDto = z.infer<typeof floorPlanDtoSchema>
+type LoadPlanDto = z.infer<typeof loadPlanDtoSchema>
 
 // ---- Mapper: DTO → model ----
 function toUld(dto: UldDto): Uld {
     return {
         code: dto.uldCode,
-        weight: Number(dto.weight),
+        weight: dto.weight,
         unit: dto.unit,
         destination: dto.destination.value,
         position: dto.position,

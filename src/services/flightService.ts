@@ -1,6 +1,6 @@
 import { backend } from '@/services/backend'
 import type { DelayCorrection, DelayInput, FlightKey, FlightSearch } from '@/model/Flight'
-import { toFlight, type FlightFactsDto } from './flightDtos'
+import { toFlight, flightFactsDtoSchema } from './flightDtos'
 
 function flightUrl({ number, date, airport }: FlightKey) {
     return `/api/flights/${encodeURIComponent(number)}/${encodeURIComponent(date)}/${encodeURIComponent(airport)}`
@@ -14,41 +14,36 @@ export async function getFlights(search: FlightSearch) {
     if (search.arrivalAirport) params.set('arrivalAirport', search.arrivalAirport)
     if (search.status) params.set('status', search.status)
 
-    const { data } = await backend.get<FlightFactsDto[]>('/api/flights', { params })
-    return data.map(toFlight)
+    const { data } = await backend.get<unknown>('/api/flights', { params })
+    return flightFactsDtoSchema.array().parse(data).map(toFlight)
 }
 
 export async function getFlight(key: FlightKey) {
-    const { data } = await backend.get<FlightFactsDto>(flightUrl(key))
-    return toFlight(data)
+    const { data } = await backend.get<unknown>(flightUrl(key))
+    return toFlight(flightFactsDtoSchema.parse(data))
 }
 
 export async function registerDelay(key: FlightKey, input: DelayInput) {
-    const { data } = await backend.post<FlightFactsDto>(`${flightUrl(key)}/delays`, input)
-    return toFlight(data)
+    await backend.post<unknown>(`${flightUrl(key)}/delays`, input)
 }
 
 export async function correctDelay(key: FlightKey, delayId: string, input: DelayCorrection) {
-    const { data } = await backend.put<FlightFactsDto>(
+    await backend.put<unknown>(
         `${flightUrl(key)}/delays/${encodeURIComponent(delayId)}`,
         input,
     )
-    return toFlight(data)
 }
 
 export async function removeDelay(key: FlightKey, delayId: string) {
-    const { data } = await backend.delete<FlightFactsDto>(
+    await backend.delete<unknown>(
         `${flightUrl(key)}/delays/${encodeURIComponent(delayId)}`,
     )
-    return toFlight(data)
 }
 
 export async function recordDeparture(key: FlightKey, actualTime: string) {
-    const { data } = await backend.post<FlightFactsDto>(`${flightUrl(key)}/departure`, { actualTime })
-    return toFlight(data)
+    await backend.post<unknown>(`${flightUrl(key)}/departure`, { actualTime })
 }
 
 export async function recordArrival(key: FlightKey, actualTime: string) {
-    const { data } = await backend.post<FlightFactsDto>(`${flightUrl(key)}/arrival`, { actualTime })
-    return toFlight(data)
+    await backend.post<unknown>(`${flightUrl(key)}/arrival`, { actualTime })
 }
