@@ -65,7 +65,7 @@ export default function LoadPlanView({ plan, isLoadPlanner, busy, onPlace, onMov
             handleSelect(uld.code) // clicking a ULD on the deck selects it
             return
         }
-        if (!selected) return // free position, nothing selected
+        if (!canEdit || !selected) return // read-only or no cargo selected
         if (selected.position === null) void changePlacement(() => onPlace(selected.code, position))
         else void changePlacement(() => onMove(selected.code, position))
     }
@@ -147,7 +147,7 @@ export default function LoadPlanView({ plan, isLoadPlanner, busy, onPlace, onMov
                         blockages={plan.blockages}
                         aircraft={plan.aircraft}
                         selectedCode={selectedCode}
-                        onCellClick={canEdit ? handleCellClick : undefined}
+                        onCellClick={handleCellClick}
                     />
                 </Box>
                 <Box sx={{ width: { lg: 340 }, flexShrink: 0 }}>
@@ -157,7 +157,7 @@ export default function LoadPlanView({ plan, isLoadPlanner, busy, onPlace, onMov
                         flightDestination={plan.destination}
                         problems={problemCodes(plan.blockages)}
                         selectedCode={selectedCode}
-                        onSelect={canEdit ? handleSelect : undefined}
+                        onSelect={handleSelect}
                     />
                 </Box>
             </Stack>

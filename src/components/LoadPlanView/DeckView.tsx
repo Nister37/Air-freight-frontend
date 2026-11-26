@@ -1,6 +1,7 @@
 import { Box, ButtonBase, Paper, Stack, Tooltip, Typography } from '@mui/material'
 import { problemCodes, type Blockage, type FloorPlan, type Uld } from '@/model/Load'
 import { monoFont } from '@/theme'
+import AircraftOutline from './AircraftOutline'
 import UldTile from './UldTile'
 
 const CELL_W = 44
@@ -23,18 +24,14 @@ interface DeckViewProps {
 }
 
 export default function DeckView({
-                                     floorPlan,
-                                     placedUlds,
-                                     flightDestination,
-                                     blockages,
-                                     aircraft,
-                                     selectedCode,
-                                     onCellClick,
-                                 }: DeckViewProps) {
+    floorPlan, placedUlds, flightDestination, blockages, aircraft, selectedCode, onCellClick,
+}: DeckViewProps) {
+    const selectedBlockage = blockages.find((blockage) => blockage.uldCode === selectedCode)
+    const selectedBlockers = new Set(selectedBlockage?.blockers.map((blocker) => blocker.uldCode))
     const { noseSlots, rows, tailSlots, doorPosition } = floorPlan
 
     // derived from props on every render, no state needed
-    const uldAt = new Map(placedUlds.map((uld) => [uld.position as string, uld]))
+    const uldAt = new Map(placedUlds.flatMap((uld) => uld.position === null ? [] : [[uld.position, uld] as const]))
     const problems = problemCodes(blockages)
 
     // geometry: the drawing is computed from the same numbers as the grid
@@ -58,6 +55,8 @@ export default function DeckView({
                 forDestination={uld?.destination === flightDestination}
                 problem={uld ? problems.has(uld.code) : false}
                 selected={uld !== undefined && uld.code === selectedCode}
+                blockingSelected={uld !== undefined && selectedBlockers.has(uld.code)}
+                blockage={blockages.find((blockage) => blockage.uldCode === uld?.code)}
                 gridColumn={gridColumn}
                 gridRow={gridRow}
                 onClick={onCellClick ? () => onCellClick(position, uld) : undefined}
@@ -99,6 +98,12 @@ export default function DeckView({
                 </Box>
             </Box>
 
+            {selectedBlockage && (
+                <Typography role="status" sx={{ mt: 1 }}>
+                    {selectedBlockage.uldCode} is blocked by {selectedBlockage.blockers.map((blocker) =>
+                        `${blocker.uldCode} on ${blocker.position}`).join(', ')}. Blockers have a dashed outline on the deck.
+                </Typography>
+            )}
             <DeckLegend flightDestination={flightDestination} />
 
             {blockages.length > 0 && (
@@ -115,92 +120,29 @@ export default function DeckView({
     )
 }
 
-interface AircraftOutlineProps {
-    width: number
-    height: number
-    hullTop: number
-    hullBottom: number
-    bodyEnd: number
-    doorX: number
-}
-
-/** Line drawing, top view: rounded nose with cockpit windows, swept wings running off the edge, tail. Decorative. */
-function AircraftOutline({ width, height, hullTop, hullBottom, bodyEnd, doorX }: AircraftOutlineProps) {
-    const cy = (hullTop + hullBottom) / 2
-    const r = (hullBottom - hullTop) / 2
-    const span = bodyEnd - NOSE
-
-    const hull = `M ${NOSE} ${hullTop}
-    L ${bodyEnd} ${hullTop}
-    C ${bodyEnd + TAIL * 0.6} ${hullTop}, ${width - 8} ${cy - r * 0.35}, ${width - 4} ${cy}
-    C ${width - 8} ${cy + r * 0.35}, ${bodyEnd + TAIL * 0.6} ${hullBottom}, ${bodyEnd} ${hullBottom}
-    L ${NOSE} ${hullBottom}
-    C ${NOSE * 0.35} ${hullBottom}, 4 ${cy + r * 0.6}, 4 ${cy}
-    C 4 ${cy - r * 0.6}, ${NOSE * 0.35} ${hullTop}, ${NOSE} ${hullTop} Z`
-    const cockpit = `M ${NOSE * 0.55} ${cy - r * 0.55} Q ${NOSE * 0.2} ${cy} ${NOSE * 0.55} ${cy + r * 0.55}`
-
-    const root = NOSE + span * 0.38
-    const chord = span * 0.22
-    const wing = (tipY: number) =>
-        `${root},${cy} ${root + span * 0.3},${tipY} ${root + span * 0.3 + 40},${tipY} ${root + chord},${cy}`
-    const stabiliser = (tipY: number) =>
-        `${bodyEnd - 10},${cy} ${bodyEnd + 40},${tipY} ${bodyEnd + 62},${tipY} ${bodyEnd + TAIL * 0.6},${cy}`
-
-    return (
-        <Box
-            component="svg"
-            viewBox={`0 0 ${width} ${height}`}
-            aria-hidden
-            sx={{
-                position: 'absolute',
-                inset: 0,
-                width,
-                height,
-                '& .line': {
-                    fill: 'var(--mui-palette-background-paper)',
-                    stroke: 'var(--mui-palette-text-secondary)',
-                    strokeOpacity: 0.45,
-                    strokeWidth: 1.25,
-                },
-            }}
-        >
-            {/* wings and stabilisers first: the fuselage is drawn over their roots */}
-            <polygon className="line" points={wing(-60)} />
-            <polygon className="line" points={wing(height + 60)} />
-            <polygon className="line" points={stabiliser(hullTop - 50)} />
-            <polygon className="line" points={stabiliser(hullBottom + 50)} />
-            <path className="line" d={hull} />
-            <path
-                d={cockpit}
-                fill="none"
-                strokeWidth={5}
-                strokeLinecap="round"
-                strokeDasharray="7 6"
-                style={{ stroke: 'var(--mui-palette-text-secondary)', strokeOpacity: 0.6 }}
-            />
-            <rect x={doorX} y={hullBottom - 2} width={CELL_W} height={4} rx={2} style={{ fill: 'var(--mui-palette-text-primary)' }} />
-            <text x={doorX + CELL_W / 2} y={hullBottom + 16} textAnchor="middle" style={{ fill: 'var(--mui-palette-text-secondary)', fontSize: 10 }}>
-                door
-            </text>
-        </Box>
-    )
-}
-
 interface DeckCellProps {
     position: string
     uld: Uld | undefined
     forDestination: boolean
     problem: boolean
     selected: boolean
+    blockingSelected: boolean
+    blockage?: Blockage
     gridColumn: number
     gridRow: string
     onClick?: () => void
 }
 
-function DeckCell({ position, uld, forDestination, problem, selected, gridColumn, gridRow, onClick }: DeckCellProps) {
-    const label = uld
+function DeckCell({ position, uld, forDestination, problem, selected, blockingSelected, blockage, gridColumn, gridRow, onClick }: DeckCellProps) {
+    const cargoLabel = uld
         ? `${uld.code} on ${position} · ${uld.weight.toLocaleString('nl-BE')} ${uld.unit.toLowerCase()} · to ${uld.destination}`
         : `${position} · free`
+
+    const label = [
+        cargoLabel,
+        blockage ? `Blocked by ${blockage.blockers.map((blocker) => `${blocker.uldCode} on ${blocker.position}`).join(', ')}` : '',
+        blockingSelected ? 'Blocks the selected ULD' : '',
+    ].filter(Boolean).join(' · ')
 
     return (
         <Tooltip title={label}>
@@ -209,7 +151,12 @@ function DeckCell({ position, uld, forDestination, problem, selected, gridColumn
                 disableRipple={!onClick}
                 tabIndex={onClick ? 0 : -1}
                 aria-label={label}
-                sx={{ gridColumn, gridRow, borderRadius: 1, cursor: onClick ? 'pointer' : 'default' }}
+                aria-pressed={selected}
+                sx={{
+                    gridColumn, gridRow, borderRadius: 1, cursor: onClick ? 'pointer' : 'default',
+                    outline: blockingSelected ? '3px dashed' : undefined,
+                    outlineColor: 'warning.main', outlineOffset: 4,
+                }}
             >
                 {uld ? (
                     <UldTile uld={uld} forDestination={forDestination} problem={problem} selected={selected} position={position} />
