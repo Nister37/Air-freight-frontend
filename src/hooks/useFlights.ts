@@ -16,9 +16,10 @@ export const flightKeys = {
     detail: ({ number, date, airport }: FlightKey) => ['flights', 'detail', number, date, airport] as const,
 }
 
-export function useFlights(search: FlightSearch) {
+export function useFlights(search: FlightSearch, enabled = true) {
     return useQuery({
         queryKey: flightKeys.list(search),
+        enabled,
         queryFn: () => getFlights(search),
         refetchInterval: 30_000,
     })

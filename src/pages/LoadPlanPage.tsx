@@ -13,12 +13,14 @@ import type { FlightKey } from '@/model/Load'
 import { ROLES } from '@/model/User'
 import { toApiError } from '@/utils/apiError'
 import LoadPlanView from '@/components/LoadPlanView/LoadPlanView'
+import { flightKeySchema } from '@/model/flightSchemas'
 import NotFoundPage from './NotFoundPage'
 
 export default function LoadPlanPage() {
     const { number, date, airport } = useParams()
-    if (!number || !date || !airport) return <NotFoundPage />
-    const flight = { number, date, airport }
+    const parsed = flightKeySchema.safeParse({ number, date, airport })
+    if (!parsed.success) return <NotFoundPage />
+    const flight = parsed.data
     return (
         <Stack spacing={3}>
             <PageBackButton to={flightPath(flight)}>Back to flight</PageBackButton>

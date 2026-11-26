@@ -8,13 +8,15 @@ import FlightDetailsView from '@/components/FlightDetailsView/FlightDetailsView'
 import { SecurityContext } from '@/context/SecurityContext'
 import { useFlight, useFlightActions } from '@/hooks/useFlights'
 import { flightPath, type FlightKey } from '@/model/Flight'
+import { flightKeySchema } from '@/model/flightSchemas'
 import { ROLES } from '@/model/User'
 import NotFoundPage from './NotFoundPage'
 
 export default function FlightDetailPage() {
     const { number, date, airport } = useParams()
-    if (!number || !date || !airport) return <NotFoundPage />
-    const flightKey = { number, date, airport }
+    const parsed = flightKeySchema.safeParse({ number, date, airport })
+    if (!parsed.success) return <NotFoundPage />
+    const flightKey = parsed.data
     return (
         <Stack spacing={3}>
             <PageBackButton to="/flights">Back to flights</PageBackButton>

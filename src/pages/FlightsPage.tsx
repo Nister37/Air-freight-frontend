@@ -1,4 +1,4 @@
-import { LinearProgress, Stack, Typography } from '@mui/material'
+import { Alert, LinearProgress, Stack, Typography } from '@mui/material'
 import { useEffect } from 'react'
 import { useSearchParams } from 'react-router'
 import EmptyState from '@/components/ui/EmptyState'
@@ -8,6 +8,7 @@ import FlightCard from '@/components/FlightCard'
 import FlightSearchForm from '@/components/FlightSearchForm'
 import { useFlights } from '@/hooks/useFlights'
 import type { FlightSearch, FlightStatus } from '@/model/Flight'
+import { flightSearchSchema } from '@/model/flightSchemas'
 import { currentUtcDate } from '@/utils/time'
 
 const statuses: FlightStatus[] = ['SCHEDULED', 'DEPARTED', 'LANDED']
@@ -26,7 +27,8 @@ export default function FlightsPage() {
         arrivalAirport: params.get('arrivalAirport') || undefined,
         status: statuses.find((status) => status === requestedStatus),
     }
-    const flights = useFlights(search)
+    const parsedSearch = flightSearchSchema.safeParse({ ...search, status: requestedStatus || undefined })
+    const flights = useFlights(search, parsedSearch.success)
 
     useEffect(() => {
         if (allDates || requestedDate) return
@@ -59,24 +61,31 @@ export default function FlightsPage() {
                 onReset={() => updateSearch({ date: currentUtcDate() })}
             />
 
-            {flights.isPending && <LoadingState message="Loading flights…" />}
-            {!flights.isPending && flights.isFetching && (
-                <Stack spacing={1} role="status">
-                    <Typography variant="body2" color="text.secondary">Refreshing flights…</Typography>
-                    <LinearProgress aria-label="Refreshing flights" />
-                </Stack>
+            {!parsedSearch.success && (
+                <Alert severity="error">The URL contains an invalid flight filter. Correct the filters above or press Clear.</Alert>
             )}
-            {flights.isError && <ErrorState error={flights.error} onRetry={() => flights.refetch()} />}
-            {flights.data?.length === 0 && (
-                <EmptyState title="No flights found" reason="Try another date or remove one of the filters." />
-            )}
-            {flights.data && flights.data.length > 0 && (
-                <Stack spacing={2}>
-                    <Typography variant="body2" color="text.secondary">
-                        {flights.data.length} {flights.data.length === 1 ? 'flight' : 'flights'} found
-                    </Typography>
-                    {flights.data.map((flight) => <FlightCard key={`${flight.key.number}-${flight.key.date}-${flight.key.airport}`} flight={flight} />)}
-                </Stack>
+            {parsedSearch.success && (
+                <>
+                    {flights.isPending && <LoadingState message="Loading flights…" />}
+                    {!flights.isPending && flights.isFetching && (
+                        <Stack spacing={1} role="status">
+                            <Typography variant="body2" color="text.secondary">Refreshing flights…</Typography>
+                            <LinearProgress aria-label="Refreshing flights" />
+                        </Stack>
+                    )}
+                    {flights.isError && <ErrorState error={flights.error} onRetry={() => flights.refetch()} />}
+                    {flights.data?.length === 0 && (
+                        <EmptyState title="No flights found" reason="Try another date or remove one of the filters." />
+                    )}
+                    {flights.data && flights.data.length > 0 && (
+                        <Stack spacing={2}>
+                            <Typography variant="body2" color="text.secondary">
+                                {flights.data.length} {flights.data.length === 1 ? 'flight' : 'flights'} found
+                            </Typography>
+                            {flights.data.map((flight) => <FlightCard key={`${flight.key.number}-${flight.key.date}-${flight.key.airport}`} flight={flight} />)}
+                        </Stack>
+                    )}
+                </>
             )}
         </Stack>
     )

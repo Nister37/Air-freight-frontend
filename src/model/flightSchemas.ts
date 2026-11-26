@@ -7,3 +7,17 @@ export const flightDateSchema = z.iso.date()
 export const utcDateTimeSchema = z.iso.datetime({ local: true }).refine(
     (value) => !value.endsWith('Z'), 'Expected a UTC time without a zone suffix.',
 )
+export const flightKeySchema = z.object({
+    number: flightNumberSchema,
+    date: flightDateSchema,
+    airport: airportSchema,
+})
+
+export const flightSearchSchema = z.object({
+    date: flightDateSchema.optional(),
+    allDates: z.boolean().optional(),
+    number: flightNumberSchema.optional(),
+    departureAirport: airportSchema.optional(),
+    arrivalAirport: airportSchema.optional(),
+    status: z.enum(['SCHEDULED', 'DEPARTED', 'LANDED']).optional(),
+})
