@@ -40,7 +40,7 @@ export default function DelayDialog({ delay, allowedPhases, busy, error, onSubmi
         <Dialog open onClose={busy ? undefined : onClose} maxWidth="sm" fullWidth>
             <DialogTitle>{delay ? 'Correct delay' : 'Register delay'}</DialogTitle>
             <DialogContent>
-                <Stack component="form" id="delay-form" spacing={2} sx={{ pt: 1 }} onSubmit={handleSubmit(onSubmit)}>
+                <Stack component="form" noValidate id="delay-form" spacing={2} sx={{ pt: 1 }} onSubmit={handleSubmit(onSubmit)}>
                     <Controller
                         name="phase"
                         control={control}

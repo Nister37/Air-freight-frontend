@@ -43,3 +43,13 @@ export function toBackend(localString: string) {
 export function differs(a: string, b: string) {
     return !dayjs.utc(a).isSame(dayjs.utc(b))
 }
+
+/** Round-trip rejects impossible calendar times and the missing hour at the DST change. */
+export function isValidLocalInput(value: string) {
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return false
+    try {
+        return dayjs.tz(value, TIME_ZONE).format('YYYY-MM-DDTHH:mm') === value
+    } catch {
+        return false
+    }
+}

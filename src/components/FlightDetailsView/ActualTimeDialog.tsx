@@ -6,9 +6,14 @@ import { z } from 'zod'
 import PrimaryButton from '@/components/ui/PrimaryButton'
 import SecondaryButton from '@/components/ui/SecondaryButton'
 import { toApiError } from '@/utils/apiError'
-import { currentLocalInput, TIME_ZONE_LABEL, toBackend } from '@/utils/time'
+import { currentLocalInput, isValidLocalInput, TIME_ZONE_LABEL, toBackend } from '@/utils/time'
 
-const schema = z.object({ actualTime: z.string().min(1, 'Enter the actual time.') })
+const schema = z.object({
+    actualTime: z.string().min(1, 'Enter the actual time.')
+        .refine(isValidLocalInput, 'Enter a valid Brussels date and time.')
+        .refine((value) => !isValidLocalInput(value) || toBackend(value) <= new Date().toISOString().slice(0, 19),
+            'Actual time cannot be in the future.'),
+})
 type ActualTimeValues = z.infer<typeof schema>
 
 interface ActualTimeDialogProps {
@@ -34,7 +39,7 @@ export default function ActualTimeDialog({ open, event, busy, error, onSubmit, o
         <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="sm" fullWidth>
             <DialogTitle>Record actual {event}</DialogTitle>
             <DialogContent>
-                <Stack component="form" id="actual-time-form" spacing={2} sx={{ pt: 1 }} onSubmit={handleSubmit((values) => onSubmit(toBackend(values.actualTime)))}>
+                <Stack component="form" noValidate id="actual-time-form" spacing={2} sx={{ pt: 1 }} onSubmit={handleSubmit((values) => onSubmit(toBackend(values.actualTime)))}>
                     <DialogContentText>
                         Enter the observed {event} time in {TIME_ZONE_LABEL}. Future or implausible times are rejected by the operation rules.
                     </DialogContentText>
