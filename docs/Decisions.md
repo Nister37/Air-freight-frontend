@@ -10,7 +10,7 @@ Why each choice was made. One entry per decision. Add a new entry when a choice 
 ## Stack
 - **Vite + React + TypeScript**, as in the course. TypeScript everywhere; props typed with an `interface`.
 - **pnpm** as package manager, as used in the course slides.
-- **Libraries:** TanStack Query (server state), React Router (routing), Axios (HTTP), keycloak-js (login), MUI (UI), React Hook Form + Zod (forms and validation).
+- **Libraries:** TanStack Query (server state), React Router (routing), Axios (HTTP), keycloak-js (login), MUI (UI), React Hook Form + Zod (forms and validation), Zustand (scoped ULD selection).
 
 ## Linter: ESLint
 - The course relies on the `react-hooks` rules (rules of hooks, exhaustive deps, compiler-related rules).
@@ -125,3 +125,15 @@ src/
 - Central model in `src/features/loads/types/Load.ts` (what components use); backend JSON shapes (DTOs) + mapper in `src/features/loads/api/loadDtos.ts`, converted at the port (React part 4: one model, a DTO per port).
 - Mapper unwraps { value } objects and splits ULDs into placed/unplaced once, so views don't filter.
 - Times stay backend UTC strings in the model and are formatted only at display time via `src/utils/time.ts`.
+
+## 26 November: focused state and validation improvements
+
+Flight details now compose separate overview, delay and operations components. Each section owns its dialogs and errors; pages still own server/security hooks. Delay forms keep their editing session across refreshes and failed requests.
+
+A scoped Zustand store owns only the selected ULD code. The keyed load screen creates a fresh store when switching flights, avoiding stale selection. The deck and cargo panel subscribe with selectors; loaded flights, ULDs and checks remain in TanStack Query. React Hook Form still owns form values, and SecurityContext still owns authentication.
+
+The deck explains blockers in each affected position's tooltip and accessible label. Selecting a blocked ULD highlights its blockers with dashed outlines, including in read-only mode. Selection permits inspection; backend mutations still require the load-planner role and an open, non-final load.
+
+Read services receive unknown JSON, validate it once with Zod and map it into frontend models. Write responses are unused; after HTTP success, invalidation reloads validated data. A malformed read response therefore offers a safe read retry instead of inviting the user to repeat a write that already committed. Schemas match the backend's nested identifiers and UTC LocalDateTime strings without Z. Invalid route identifiers render Not Found; invalid search filters show a correction message without fetching. Actual-time input validates calendar values, Brussels DST gaps and future times before conversion/submission; backend business validation remains authoritative.
+
+Registering a delay shows submitted mutation variables while pending, then refetches through onSettled. The new-delay dialog hides while saving, keeps its form values, and reappears on failure so the user can retry. Confirmed flight times are not optimistically changed, and departure/finalisation continue to require backend success.
