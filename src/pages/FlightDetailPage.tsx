@@ -42,6 +42,7 @@ function FlightDetailContent({ flightKey }: FlightDetailContentProps) {
             refreshing={query.isFetching}
             refreshError={query.isError ? query.error : undefined}
             busy={actions.isBusy}
+            pendingDelay={actions.addDelay.isPending ? actions.addDelay.variables : undefined}
             onRetry={() => query.refetch()}
             onRegisterDelay={actions.addDelay.mutateAsync}
             onCorrectDelay={(delayId, correction) => actions.editDelay.mutateAsync({ delayId, ...correction })}

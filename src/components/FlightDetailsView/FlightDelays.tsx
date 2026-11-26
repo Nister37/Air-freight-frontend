@@ -1,4 +1,4 @@
-import { Box, Chip, Paper, Stack, Typography } from '@mui/material'
+import { Alert, Box, Chip, Paper, Stack, Typography } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import { useState } from 'react'
 import PrimaryButton from '@/components/ui/PrimaryButton'
@@ -12,12 +12,13 @@ interface FlightDelaysProps {
     flight: Flight
     isFlightPlanner: boolean
     busy: boolean
+    pendingDelay?: DelayInput
     onRegisterDelay: (input: DelayInput) => Promise<unknown>
     onCorrectDelay: (delayId: string, correction: DelayCorrection) => Promise<unknown>
     onRemoveDelay: (delayId: string) => Promise<unknown>
 }
 
-export default function FlightDelays({ flight, isFlightPlanner, busy, onRegisterDelay, onCorrectDelay, onRemoveDelay }: FlightDelaysProps) {
+export default function FlightDelays({ flight, isFlightPlanner, busy, pendingDelay, onRegisterDelay, onCorrectDelay, onRemoveDelay }: FlightDelaysProps) {
     const [delayDialogOpen, setDelayDialogOpen] = useState(false)
     const [editingDelay, setEditingDelay] = useState<Delay>()
     const [removingDelay, setRemovingDelay] = useState<Delay>()
@@ -86,7 +87,12 @@ export default function FlightDelays({ flight, isFlightPlanner, busy, onRegister
                         )}
                     </Stack>
 
-                    {flight.delays.length === 0 ? (
+                    {pendingDelay && (
+                        <Alert severity="info" role="status">
+                            Saving delay {pendingDelay.code}: +{pendingDelay.minutes} minutes — {pendingDelay.description}
+                        </Alert>
+                    )}
+                    {flight.delays.length === 0 && !pendingDelay ? (
                         <Typography color="text.secondary">No delays registered.</Typography>
                     ) : flight.delays.map((delay) => {
                         const editReason = delayEditBlockedReason(flight, delay.phase, isFlightPlanner)

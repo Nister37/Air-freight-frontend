@@ -12,6 +12,7 @@ interface FlightDetailsViewProps {
     refreshing: boolean
     refreshError: unknown
     busy: boolean
+    pendingDelay?: DelayInput
     onRetry: () => void
     onRegisterDelay: (input: DelayInput) => Promise<unknown>
     onCorrectDelay: (delayId: string, correction: DelayCorrection) => Promise<unknown>
@@ -21,7 +22,7 @@ interface FlightDetailsViewProps {
 }
 
 export default function FlightDetailsView({
-    flight, isFlightPlanner, refreshing, refreshError, busy, onRetry,
+    flight, isFlightPlanner, refreshing, refreshError, busy, pendingDelay, onRetry,
     onRegisterDelay, onCorrectDelay, onRemoveDelay, onRecordDeparture, onRecordArrival,
 }: FlightDetailsViewProps) {
     return (
@@ -37,6 +38,7 @@ export default function FlightDetailsView({
                 flight={flight}
                 isFlightPlanner={isFlightPlanner}
                 busy={busy}
+                pendingDelay={pendingDelay}
                 onRegisterDelay={onRegisterDelay}
                 onCorrectDelay={onCorrectDelay}
                 onRemoveDelay={onRemoveDelay}

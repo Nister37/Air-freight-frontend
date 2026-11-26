@@ -45,7 +45,7 @@ export function useFlightActions(key: FlightKey) {
 
     const addDelay = useMutation({
         mutationFn: (input: DelayInput) => registerDelay(key, input),
-        onSuccess: refresh,
+        onSettled: refresh,
     })
     const editDelay = useMutation({
         mutationFn: ({ delayId, minutes, description }: CorrectDelayVariables) =>
