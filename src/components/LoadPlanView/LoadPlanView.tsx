@@ -1,5 +1,6 @@
 import { Box, Stack } from '@mui/material'
 import { useState } from 'react'
+import { useLoadSelection } from '@/stores/loadSelectionStore'
 import PrimaryButton from '@/components/ui/PrimaryButton'
 import SecondaryButton from '@/components/ui/SecondaryButton'
 import TimeZoneNote from '@/components/ui/TimeZoneNote'
@@ -32,7 +33,9 @@ interface LoadPlanViewProps {
 }
 
 export default function LoadPlanView({ plan, isLoadPlanner, busy, onPlace, onMove, onRemove, onRunChecks, onFinalise }: LoadPlanViewProps) {
-    const [selectedCode, setSelectedCode] = useState<string>()
+    const selectedCode = useLoadSelection((state) => state.selectedCode)
+    const toggleSelection = useLoadSelection((state) => state.toggleSelection)
+    const clearSelection = useLoadSelection((state) => state.clearSelection)
     const [confirmOpen, setConfirmOpen] = useState(false)
     const [actionError, setActionError] = useState<unknown>()
     const [finaliseError, setFinaliseError] = useState<unknown>()
@@ -48,7 +51,7 @@ export default function LoadPlanView({ plan, isLoadPlanner, busy, onPlace, onMov
         setActionError(undefined)
         try {
             await action()
-            setSelectedCode(undefined)
+            clearSelection()
         } catch (error) {
             setActionError(error)
         }
@@ -56,7 +59,7 @@ export default function LoadPlanView({ plan, isLoadPlanner, busy, onPlace, onMov
 
     function handleSelect(code: string) {
         if (busy) return
-        setSelectedCode((current) => (current === code ? undefined : code))
+        toggleSelection(code)
     }
 
     function handleCellClick(position: string, uld: Uld | undefined) {
@@ -88,7 +91,7 @@ export default function LoadPlanView({ plan, isLoadPlanner, busy, onPlace, onMov
         try {
             await onFinalise(warnings.length > 0)
             setConfirmOpen(false)
-            setSelectedCode(undefined)
+            clearSelection()
         } catch (error) {
             setFinaliseError(error)
         }
@@ -135,7 +138,7 @@ export default function LoadPlanView({ plan, isLoadPlanner, busy, onPlace, onMov
                 busy={busy}
                 error={actionError}
                 onRemove={handleRemove}
-                onCancel={() => setSelectedCode(undefined)}
+                onCancel={() => clearSelection()}
             />
 
             <Stack direction={{ xs: 'column', lg: 'row' }} spacing={3} sx={{ alignItems: 'stretch' }}>
@@ -146,7 +149,6 @@ export default function LoadPlanView({ plan, isLoadPlanner, busy, onPlace, onMov
                         flightDestination={plan.destination}
                         blockages={plan.blockages}
                         aircraft={plan.aircraft}
-                        selectedCode={selectedCode}
                         onCellClick={handleCellClick}
                     />
                 </Box>
@@ -156,7 +158,6 @@ export default function LoadPlanView({ plan, isLoadPlanner, busy, onPlace, onMov
                         placedUlds={plan.placedUlds}
                         flightDestination={plan.destination}
                         problems={problemCodes(plan.blockages)}
-                        selectedCode={selectedCode}
                         onSelect={handleSelect}
                     />
                 </Box>

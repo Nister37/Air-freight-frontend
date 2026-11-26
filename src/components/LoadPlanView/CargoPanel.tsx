@@ -1,17 +1,18 @@
 import { Box, ButtonBase, Paper, Stack, Typography } from '@mui/material'
 import type { Uld } from '@/model/Load'
 import { monoFont } from '@/theme'
+import { useLoadSelection } from '@/stores/loadSelectionStore'
 
 interface CargoPanelProps {
     unplacedUlds: Uld[]
     placedUlds: Uld[]
     flightDestination: string
     problems: Set<string>
-    selectedCode?: string
     onSelect?: (code: string) => void
 }
 
-export default function CargoPanel({ unplacedUlds, placedUlds, flightDestination, problems, selectedCode, onSelect }: CargoPanelProps) {
+export default function CargoPanel({ unplacedUlds, placedUlds, flightDestination, problems, onSelect }: CargoPanelProps) {
+    const selectedCode = useLoadSelection((state) => state.selectedCode)
     const card = (uld: Uld) => (
         <UldCard
             key={uld.code}

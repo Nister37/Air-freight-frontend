@@ -2,6 +2,7 @@ import { Box, ButtonBase, Paper, Stack, Tooltip, Typography } from '@mui/materia
 import { problemCodes, type Blockage, type FloorPlan, type Uld } from '@/model/Load'
 import { monoFont } from '@/theme'
 import AircraftOutline from './AircraftOutline'
+import { useLoadSelection } from '@/stores/loadSelectionStore'
 import UldTile from './UldTile'
 
 const CELL_W = 44
@@ -19,13 +20,13 @@ interface DeckViewProps {
     flightDestination: string
     blockages: Blockage[]
     aircraft: string
-    selectedCode?: string
     onCellClick?: (position: string, uld: Uld | undefined) => void
 }
 
 export default function DeckView({
-    floorPlan, placedUlds, flightDestination, blockages, aircraft, selectedCode, onCellClick,
+    floorPlan, placedUlds, flightDestination, blockages, aircraft, onCellClick,
 }: DeckViewProps) {
+    const selectedCode = useLoadSelection((state) => state.selectedCode)
     const selectedBlockage = blockages.find((blockage) => blockage.uldCode === selectedCode)
     const selectedBlockers = new Set(selectedBlockage?.blockers.map((blocker) => blocker.uldCode))
     const { noseSlots, rows, tailSlots, doorPosition } = floorPlan

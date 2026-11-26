@@ -13,6 +13,7 @@ import type { FlightKey } from '@/model/Load'
 import { ROLES } from '@/model/User'
 import { toApiError } from '@/utils/apiError'
 import LoadPlanView from '@/components/LoadPlanView/LoadPlanView'
+import LoadSelectionProvider from '@/components/LoadPlanView/LoadSelectionProvider'
 import { flightKeySchema } from '@/model/flightSchemas'
 import NotFoundPage from './NotFoundPage'
 
@@ -24,7 +25,9 @@ export default function LoadPlanPage() {
     return (
         <Stack spacing={3}>
             <PageBackButton to={flightPath(flight)}>Back to flight</PageBackButton>
-            <LoadPlanScreen key={flightPath(flight)} flight={flight} />
+            <LoadSelectionProvider key={flightPath(flight)}>
+                <LoadPlanScreen flight={flight} />
+            </LoadSelectionProvider>
         </Stack>
     )
 }
